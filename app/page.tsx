@@ -18,6 +18,7 @@ import {
   PartnerCarousel,
   ServiceSelector,
 } from "./home-interactions";
+import { HomeFooter } from "./home-footer";
 
 const metrics = [
   {
@@ -710,63 +711,7 @@ export default function Home() {
           </div>
         </section>
 
-        <footer className="home-footer">
-          <div className="home-container">
-            <div className="home-footer-top">
-              <div className="home-footer-brand">
-                <Link href="#top" aria-label="Elovate, home">
-                  <Image
-                    src="/images/logo.svg"
-                    alt="Elovate"
-                    width={123}
-                    height={32}
-                  />
-                </Link>
-                <p>
-                  Strategic property management for maximum yield, long-term
-                  appreciation, and sustainable value creation across
-                  residential and commercial assets.
-                </p>
-              </div>
-              <div className="home-footer-links">
-                {linkGroups.map((group) => (
-                  <div key={group.title}>
-                    <h3>{group.title}</h3>
-                    {group.links.map(([label, href]) => (
-                      <Link href={href} key={label}>
-                        {label}
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-                <div>
-                  <h3>Contact</h3>
-                  <span>Phone</span>
-                  <a href="tel:+000000000">[Phone number]</a>
-                  <span>Email</span>
-                  <a href="mailto:hello@example.com">hello@example.com</a>
-                  <span>Address</span>
-                  <p>
-                    [Street address]
-                    <br />
-                    [City / postcode]
-                  </p>
-                  <span>Business hours</span>
-                  <p>[Business hours]</p>
-                </div>
-              </div>
-            </div>
-            <div className="home-footer-bottom">
-              <span>© 2026 Elovate Immobilien. All rights reserved.</span>
-              <nav aria-label="Legal">
-                <a href="#contact">Terms &amp; Conditions</a>
-                <a href="#contact">Privacy Policy</a>
-                <a href="#contact">Cookie Policy / Cookie Settings</a>
-                <a href="#contact">Imprint</a>
-              </nav>
-            </div>
-          </div>
-        </footer>
+        <HomeFooter />
       </main>
     </ViewTransition>
   );

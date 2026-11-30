@@ -13,10 +13,10 @@ import {
 import { ChevronDown, Menu, X } from "lucide-react";
 
 const navigation = [
-  ["About us", "#numbers"],
-  ["Our Buildings", "#properties"],
+  ["About us", "/#numbers"],
+  ["Our Buildings", "/#properties"],
   ["Blog", "/posts"],
-  ["Contact us", "#contact"],
+  ["Contact us", "/#contact"],
 ];
 
 export function HomeMotion() {
@@ -39,9 +39,12 @@ export function HomeMotion() {
 
     page.classList.add("home-motion-ready");
     const observer = new IntersectionObserver(
-      (entries) => {
+      (entries, obs) => {
         for (const entry of entries) {
-          entry.target.classList.toggle("is-visible", entry.isIntersecting);
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
         }
       },
       { rootMargin: "-4% 0px -8% 0px", threshold: 0.04 },
@@ -66,36 +69,26 @@ export function HomeMotion() {
   return null;
 }
 
-export function HomeHeader() {
+export function HomeHeader({
+  theme = "dark",
+  active = "",
+}: {
+  theme?: "dark" | "light";
+  active?: string;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [language, setLanguage] = useState<"English" | "German (Deutsch)">(
     "English",
   );
   const [isScrolled, setIsScrolled] = useState(false);
-  const [headerBlur, setHeaderBlur] = useState(0);
-  const scrollReady = useRef(false);
-  const scrolledRef = useRef(false);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateScrollState = () => {
-      const nextState = window.scrollY > 24;
-      if (
-        scrollReady.current &&
-        scrolledRef.current !== nextState &&
-        !media.matches
-      ) {
-        setHeaderBlur((tick) => tick + 1);
-      }
-      scrolledRef.current = nextState;
-      setIsScrolled((currentState) =>
-        currentState === nextState ? currentState : nextState,
-      );
+      setIsScrolled(window.scrollY > 24);
     };
 
     updateScrollState();
-    scrollReady.current = true;
     window.addEventListener("scroll", updateScrollState, { passive: true });
     return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
@@ -103,21 +96,12 @@ export function HomeHeader() {
   return (
     <div className="home-header-anchor">
       <header
-        className={`home-header${isScrolled ? " is-scrolled" : ""}`}
+        className={`home-header${isScrolled ? " is-scrolled" : ""}${theme === "light" ? " is-light" : ""}`}
         style={{
           viewTransitionName: "site-header",
-          animationName:
-            headerBlur > 0
-              ? headerBlur % 2 === 1
-                ? "home-header-blur"
-                : "home-header-blur-alt"
-              : undefined,
-          animationDuration: headerBlur > 0 ? "640ms" : undefined,
-          animationTimingFunction:
-            headerBlur > 0 ? "cubic-bezier(0.2, 0.7, 0.2, 1)" : undefined,
         }}
       >
-        <Link className="home-brand" href="#top" aria-label="Elovate, home">
+        <Link className="home-brand" href="/" aria-label="Elovate, home">
           <span className="home-brand-logo" aria-hidden="true" />
           <Image
             className="home-brand-logo-color"
@@ -136,7 +120,12 @@ export function HomeHeader() {
             <Link
               href={href}
               key={label}
-              transitionTypes={href.startsWith("/") ? ["nav-forward"] : []}
+              className={active === label ? "is-active" : ""}
+              transitionTypes={
+                href.startsWith("/posts") || href === "/"
+                  ? ["nav-forward"]
+                  : []
+              }
               onClick={() => setMenuOpen(false)}
             >
               {label}

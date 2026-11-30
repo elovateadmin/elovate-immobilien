@@ -2,8 +2,12 @@ import { gql } from "@apollo/client";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, ViewTransition } from "react";
+import { BlogNewsletter } from "../blog-newsletter";
+import { HomeFooter } from "../home-footer";
+import { HomeHeader } from "../home-interactions";
 import { client } from "../lib/apollo-client";
-import { formatPostDate, getPostExcerpt, type PostsQuery } from "../lib/posts";
+import { formatPostDate, type Post, type PostsQuery } from "../lib/posts";
+import { BlogArchiveClient } from "./blog-archive-client";
 
 export default function PostsPage() {
   return (
@@ -22,7 +26,13 @@ export default function PostsPage() {
     >
       <Suspense
         fallback={
-          <main className="site-shell loading-state">Loading articles...</main>
+          <div className="home-page blog-page loading-state">
+            <HomeHeader theme="light" active="Blog" />
+            <main className="home-container" style={{ paddingBlock: "120px" }}>
+              <p>Loading journal...</p>
+            </main>
+            <HomeFooter />
+          </div>
         }
       >
         <PostsArchive />
@@ -32,123 +42,179 @@ export default function PostsPage() {
 }
 
 async function PostsArchive() {
-  const { data } = await client.query<PostsQuery>({
-    query: gql`
-      query allPosts {
-        posts {
-          nodes {
-            id
-            slug
-            title
-            date
-            excerpt
-            author {
-              node {
-                name
+  let posts: Post[] = [];
+
+  try {
+    const { data } = await client.query<PostsQuery>({
+      query: gql`
+        query allPosts {
+          posts {
+            nodes {
+              id
+              slug
+              title
+              date
+              excerpt
+              author {
+                node {
+                  name
+                }
               }
-            }
-            featuredImage {
-              node {
-                sourceUrl
-                altText
+              categories {
+                nodes {
+                  name
+                }
+              }
+              featuredImage {
+                node {
+                  sourceUrl
+                  altText
+                }
               }
             }
           }
         }
-      }
-    `,
-    fetchPolicy: "no-cache",
-  });
-  const posts = data?.posts.nodes ?? [];
+      `,
+      fetchPolicy: "no-cache",
+    });
+    if (data?.posts?.nodes?.length) {
+      posts = data.posts.nodes.map((p: Post) => ({
+        ...p,
+        category: p.categories?.nodes?.[0]?.name ?? undefined,
+      }));
+    }
+  } catch {
+    // WordPress not reachable — show empty state
+    posts = [];
+  }
+
+  const featuredPost = posts[0] ?? null;
+  const gridPosts = posts.length > 1 ? posts.slice(1) : [];
+
+  // Unique category names from real WP posts (preserving insertion order)
+  const wpCategories = [
+    ...new Set(
+      posts
+        .map((p) => p.category)
+        .filter((c): c is string => c !== undefined && c !== null && c.trim().length > 0),
+    ),
+  ];
 
   return (
-    <main className="site-shell">
-      <header
-        className="site-header"
-        style={{ viewTransitionName: "site-header" }}
-      >
-        <Link className="wordmark" href="/" aria-label="Elovate, home">
-          ELOVATE<span>.</span>
-        </Link>
-        <span className="header-caption">STRATEGIC PROPERTY MANAGEMENT</span>
-        <Link className="header-link" href="/" transitionTypes={["nav-back"]}>
-          HOME <span aria-hidden="true">↗</span>
-        </Link>
-      </header>
-      <section className="feed-intro" aria-labelledby="feed-title">
-        <p className="eyebrow">
-          <span className="eyebrow-mark" /> ELOVATE JOURNAL
-        </p>
-        <h1 id="feed-title">
-          Property
-          <br />
-          insights<span>.</span>
-        </h1>
-        <p className="feed-description">
-          Ideas, knowledge, and new perspectives on property and investment.
-        </p>
-        <div className="feed-count">
-          <span>{String(posts.length).padStart(2, "0")}</span> ARTICLES
-        </div>
-      </section>
-      <section className="feed-section" aria-label="Recent articles">
-        <div className="section-heading">
-          <h2>Latest stories</h2>
-          <span>EDITOR&apos;S PICKS</span>
-        </div>
-        {posts.length ? (
-          <div className="post-grid">
-            {posts.map((post, index) => {
-              const image = post.featuredImage?.node;
-              return (
+    <div className="home-page blog-page">
+      <HomeHeader theme="light" active="Blog" />
+
+      <main id="main-content">
+        {/* Blog Hero Heading */}
+        <section className="blog-hero-section">
+          <div className="home-container">
+            <span className="blog-eyebrow">THE ELOVATE JOURNAL</span>
+            <div className="blog-hero-split">
+              <h1 className="blog-hero-title">
+                <span>Perspectives on property,</span>
+                <em>for lasting value.</em>
+              </h1>
+              <p className="blog-hero-copy">
+                Ideas, expertise and considered perspectives on property
+                management, investment and the places we call home.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Article Banner — only if WP returned posts */}
+        {featuredPost && (
+          <section className="blog-featured-section">
+            <div className="home-container">
+              <article className="blog-featured-card">
                 <Link
-                  className={`post-card${index === 0 ? " post-card-featured" : ""}`}
-                  href={`/posts/${post.slug}`}
+                  href={`/posts/${featuredPost.slug}`}
+                  className="blog-featured-media"
                   transitionTypes={["nav-forward"]}
-                  key={post.id}
+                  tabIndex={-1}
+                  aria-hidden="true"
                 >
-                  <div className="post-card-image">
+                  <Image
+                    src={
+                      featuredPost.featuredImage?.node?.sourceUrl ??
+                      "/images/services-architecture.png"
+                    }
+                    alt={
+                      featuredPost.featuredImage?.node?.altText ||
+                      featuredPost.title
+                    }
+                    width={1000}
+                    height={640}
+                    priority
+                    unoptimized
+                  />
+                  <div className="blog-blueprint-badge" aria-hidden="true">
                     <Image
-                      src={image?.sourceUrl ?? "/property-fallback.jpg"}
-                      alt={image?.altText || post.title}
-                      width={1600}
-                      height={1000}
+                      src="/images/faq-texture.jpg"
+                      alt=""
+                      width={180}
+                      height={100}
                       unoptimized
                     />
-                    <span className="image-index">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="card-arrow" aria-hidden="true">
-                      ↗
-                    </span>
-                  </div>
-                  <div className="post-card-copy">
-                    <div className="post-meta">
-                      <span>{post.author?.node.name ?? "Elovate Team"}</span>
-                      <span>{formatPostDate(post.date)}</span>
-                    </div>
-                    <h3>{post.title}</h3>
-                    <p>{getPostExcerpt(post.excerpt)}...</p>
-                    <span className="read-link">
-                      READ ARTICLE <span aria-hidden="true">→</span>
-                    </span>
                   </div>
                 </Link>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="empty-state">
-            No articles are available yet. Check back soon.
-          </p>
+                <div className="blog-featured-content">
+                  <span className="blog-featured-tag">
+                    FEATURED ARTICLE
+                    {featuredPost.category
+                      ? ` / ${featuredPost.category.toUpperCase()}`
+                      : ""}
+                  </span>
+                  <h2>
+                    <Link
+                      href={`/posts/${featuredPost.slug}`}
+                      transitionTypes={["nav-forward"]}
+                    >
+                      {featuredPost.title}
+                    </Link>
+                  </h2>
+                  <p
+                    className="blog-featured-excerpt"
+                    dangerouslySetInnerHTML={{ __html: featuredPost.excerpt ?? "" }}
+                  />
+                  <div className="blog-featured-meta">
+                    <span>
+                      {formatPostDate(featuredPost.date)} ·{" "}
+                      {featuredPost.readTime ?? "5 min read"}
+                    </span>
+                    <Link
+                      href={`/posts/${featuredPost.slug}`}
+                      className="blog-featured-link"
+                      transitionTypes={["nav-forward"]}
+                    >
+                      Read the story <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
         )}
-      </section>
-      <footer className="site-footer">
-        <Link className="wordmark" href="/" transitionTypes={["nav-back"]}>
-          ELOVATE<span>.</span>
-        </Link>
-        <span>STRATEGIC PROPERTY MANAGEMENT</span>
-      </footer>
-    </main>
+
+        {/* Empty state when WordPress is offline / no posts */}
+        {!featuredPost && (
+          <section className="blog-featured-section">
+            <div className="home-container">
+              <div className="blog-empty-hero">
+                <p>No articles published yet. Check back soon.</p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Latest Perspectives Grid with Filters and Pagination */}
+        <BlogArchiveClient posts={gridPosts} categories={wpCategories} />
+
+        {/* Newsletter Callout */}
+        <BlogNewsletter />
+      </main>
+
+      <HomeFooter />
+    </div>
   );
 }
