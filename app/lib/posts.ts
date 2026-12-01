@@ -23,19 +23,47 @@ export type PostQuery = {
   post: Post | null;
 };
 
-export function getPostExcerpt(html: string) {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;|&#160;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 180)
-    .trimEnd();
+export function getPostExcerpt(html?: string | null, maxChars = 140): string {
+  if (!html) return "";
+
+  // 1. Remove [&hellip;], &hellip;, ..., or [...]
+  let clean = html
+    .replace(/\[&hellip;\]/gi, "")
+    .replace(/&hellip;/gi, "")
+    .replace(/\[\.\.\.\]/g, "")
+    .replace(/…/g, "");
+
+  // 2. Strip HTML tags like <p>, </p>, etc.
+  clean = clean.replace(/<[^>]*>/g, " ");
+
+  // 3. Decode HTML entities
+  clean = clean
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#8217;/gi, "’")
+    .replace(/&#8216;/gi, "‘")
+    .replace(/&#8220;/gi, "“")
+    .replace(/&#8221;/gi, "”")
+    .replace(/&#8211;/gi, "–")
+    .replace(/&#8212;/gi, "—")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+
+  // 4. Collapse extra whitespace
+  clean = clean.replace(/\s+/g, " ").trim();
+
+  // 5. Truncate to maximum characters ending cleanly with [...]
+  if (clean.length > maxChars) {
+    const truncated = clean.slice(0, maxChars);
+    const lastSpace = truncated.lastIndexOf(" ");
+    clean = (lastSpace > 30 ? truncated.slice(0, lastSpace) : truncated).trimEnd() + " [...]";
+  } else if (clean.length > 0 && (html.includes("&hellip;") || html.includes("hellip"))) {
+    clean = clean.trimEnd() + " [...]";
+  }
+
+  return clean;
 }
 
 export function formatPostDate(date: string) {

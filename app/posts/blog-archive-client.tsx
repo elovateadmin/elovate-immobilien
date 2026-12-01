@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { formatPostDate, type Post } from "../lib/posts";
+import { formatPostDate, getPostExcerpt, type Post } from "../lib/posts";
 
 export function BlogArchiveClient({
   posts,
@@ -90,7 +90,9 @@ export function BlogArchiveClient({
                         {post.title}
                       </Link>
                     </h3>
-                    <p className="blog-card-excerpt">{post.excerpt}</p>
+                    <p className="blog-card-excerpt">
+                      {getPostExcerpt(post.excerpt)}
+                    </p>
                     <div className="blog-card-footer">
                       <span className="blog-card-meta">
                         {formatPostDate(post.date)} · {post.readTime ?? "5 min read"}

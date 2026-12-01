@@ -7,7 +7,7 @@ import { BlogNewsletter } from "../../blog-newsletter";
 import { HomeFooter } from "../../home-footer";
 import { HomeHeader } from "../../home-interactions";
 import { client } from "../../lib/apollo-client";
-import { fallbackPosts, formatPostDate, type Post, type PostQuery, type PostsQuery } from "../../lib/posts";
+import { fallbackPosts, formatPostDate, getPostExcerpt, type Post, type PostQuery, type PostsQuery } from "../../lib/posts";
 
 export default function PostPage({ params }: PageProps<"/posts/[slug]">) {
   return (
@@ -148,23 +148,6 @@ async function PostContent({
   }
 
   const image = post.featuredImage?.node;
-  // Strip HTML tags from excerpt — only show if meaningful text remains
-  const rawExcerpt = post.excerpt ?? "";
-  const plainExcerpt = rawExcerpt
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;|&#160;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  // Hide subtitle if it's empty or is a generic WP default
-  const showSubtitle =
-    plainExcerpt.length > 0 &&
-    !plainExcerpt.toLowerCase().startsWith("welcome to wordpress");
 
   return (
     <div className="home-page blog-page single-post-page">
@@ -183,9 +166,6 @@ async function PostContent({
                 ← Back to Journal
               </Link>
               <h1 className="single-article-title">{post.title}</h1>
-              {showSubtitle && (
-                <p className="single-article-subtitle">{plainExcerpt}</p>
-              )}
               <div className="single-article-meta-row">
                 <span className="single-article-category">
                   {post.category?.toUpperCase() ?? "PROPERTY MANAGEMENT"}
@@ -331,7 +311,9 @@ async function PostContent({
                             {relPost.title}
                           </Link>
                         </h3>
-                        <p className="blog-card-excerpt">{relPost.excerpt}</p>
+                        <p className="blog-card-excerpt">
+                          {getPostExcerpt(relPost.excerpt)}
+                        </p>
                         <div className="blog-card-footer">
                           <span className="blog-card-meta">
                             {formatPostDate(relPost.date)} ·{" "}

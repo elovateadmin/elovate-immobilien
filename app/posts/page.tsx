@@ -6,7 +6,7 @@ import { BlogNewsletter } from "../blog-newsletter";
 import { HomeFooter } from "../home-footer";
 import { HomeHeader } from "../home-interactions";
 import { client } from "../lib/apollo-client";
-import { formatPostDate, type Post, type PostsQuery } from "../lib/posts";
+import { formatPostDate, getPostExcerpt, type Post, type PostsQuery } from "../lib/posts";
 import { BlogArchiveClient } from "./blog-archive-client";
 
 export default function PostsPage() {
@@ -173,10 +173,9 @@ async function PostsArchive() {
                       {featuredPost.title}
                     </Link>
                   </h2>
-                  <p
-                    className="blog-featured-excerpt"
-                    dangerouslySetInnerHTML={{ __html: featuredPost.excerpt ?? "" }}
-                  />
+                  <p className="blog-featured-excerpt">
+                    {getPostExcerpt(featuredPost.excerpt, 180)}
+                  </p>
                   <div className="blog-featured-meta">
                     <span>
                       {formatPostDate(featuredPost.date)} ·{" "}
