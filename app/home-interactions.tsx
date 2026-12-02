@@ -5,19 +5,16 @@ import Link from "next/link";
 import {
   startTransition,
   useEffect,
-  useRef,
   useState,
   ViewTransition,
   type FormEvent,
 } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
-
-const navigation = [
-  ["About us", "/#numbers"],
-  ["Our Buildings", "/#properties"],
-  ["Blog", "/posts"],
-  ["Contact us", "/#contact"],
-];
+import {
+  DEFAULT_HEADER_LINKS,
+  DEFAULT_SITE_TITLE,
+  type NavLinkItem,
+} from "./lib/wordpress-types";
 
 export function HomeMotion() {
   useEffect(() => {
@@ -72,14 +69,22 @@ export function HomeMotion() {
 export function HomeHeader({
   theme = "dark",
   active = "",
+  siteTitle = DEFAULT_SITE_TITLE,
+  siteLogoUrl = null,
+  navLinks = DEFAULT_HEADER_LINKS,
+  initialLanguage = "English",
 }: {
   theme?: "dark" | "light";
   active?: string;
+  siteTitle?: string;
+  siteLogoUrl?: string | null;
+  navLinks?: NavLinkItem[];
+  initialLanguage?: "English" | "German (Deutsch)";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [language, setLanguage] = useState<"English" | "German (Deutsch)">(
-    "English",
+    initialLanguage,
   );
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -93,6 +98,9 @@ export function HomeHeader({
     return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
 
+  const links = navLinks.length > 0 ? navLinks : DEFAULT_HEADER_LINKS;
+  const resolvedColorLogo = siteLogoUrl || "/images/logo-color.png";
+
   return (
     <div className="home-header-anchor">
       <header
@@ -101,36 +109,43 @@ export function HomeHeader({
           viewTransitionName: "site-header",
         }}
       >
-        <Link className="home-brand" href="/" aria-label="Elovate, home">
+        <Link className="home-brand" href="/" aria-label={`${siteTitle}, home`}>
           <span className="home-brand-logo" aria-hidden="true" />
           <Image
             className="home-brand-logo-color"
-            src="/images/logo-color.png"
+            src={resolvedColorLogo}
             alt=""
             width={123}
             height={32}
             priority
+            unoptimized={Boolean(siteLogoUrl)}
           />
         </Link>
         <nav
           className={menuOpen ? "home-nav is-open" : "home-nav"}
           aria-label="Main navigation"
         >
-          {navigation.map(([label, href]) => (
-            <Link
-              href={href}
-              key={label}
-              className={active === label ? "is-active" : ""}
-              transitionTypes={
-                href.startsWith("/posts") || href === "/"
-                  ? ["nav-forward"]
-                  : []
-              }
-              onClick={() => setMenuOpen(false)}
-            >
-              {label}
-            </Link>
-          ))}
+          {links.map(({ label, href, target }) => {
+            const isActive =
+              active === label || (active === "Blog" && href === "/posts");
+            const isInternalRoute =
+              href.startsWith("/posts") ||
+              href.startsWith("/pages") ||
+              href === "/";
+            return (
+              <Link
+                href={href}
+                key={`${label}-${href}`}
+                target={target || undefined}
+                rel={target === "_blank" ? "noreferrer" : undefined}
+                className={isActive ? "is-active" : ""}
+                transitionTypes={isInternalRoute ? ["nav-forward"] : []}
+                onClick={() => setMenuOpen(false)}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="home-language-wrap">
           <button

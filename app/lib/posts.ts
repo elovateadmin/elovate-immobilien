@@ -6,7 +6,7 @@ export type Post = {
   content: string;
   excerpt: string;
   category?: string;
-  categories?: { nodes?: { name: string }[] };
+  categories?: { nodes?: { name: string; slug?: string }[] };
   readTime?: string;
   featured?: boolean;
   author: { node: { name: string } } | null;

@@ -1,59 +1,70 @@
 import Image from "next/image";
 import Link from "next/link";
+import {
+  DEFAULT_FOOTER_MENU_LINKS,
+  DEFAULT_LEGAL_LINKS,
+  DEFAULT_SITE_DESCRIPTION,
+  DEFAULT_SITE_TITLE,
+  DEFAULT_SOCIAL_LINKS,
+  type WordPressSiteData,
+} from "./lib/wordpress-types";
 
-const linkGroups = [
-  {
-    title: "Menu",
-    links: [
-      ["Services", "/#services"],
-      ["How it works", "/#how-it-works"],
-      ["Featured properties", "/#properties"],
-      ["Partners", "/#partners"],
-      ["Testimonials", "/#stories"],
-      ["FAQ", "/#faq"],
-      ["Contact", "/#contact"],
-    ],
-  },
-  {
-    title: "Social",
-    links: [
-      ["LinkedIn", "https://linkedin.com"],
-      ["Instagram", "https://instagram.com"],
-      ["X / Twitter", "https://x.com"],
-      ["YouTube", "https://youtube.com"],
-    ],
-  },
-];
+export function HomeFooter({ site }: { site?: WordPressSiteData }) {
+  const siteTitle = site?.title || DEFAULT_SITE_TITLE;
+  const siteDescription = site?.description || DEFAULT_SITE_DESCRIPTION;
+  const logoSrc = site?.siteLogoUrl || "/images/logo-color.png";
 
-export function HomeFooter() {
+  const linkGroups = [
+    {
+      title: "Menu",
+      links: site?.footerMenuLinks ?? DEFAULT_FOOTER_MENU_LINKS,
+    },
+    {
+      title: "Social",
+      links: site?.socialLinks ?? DEFAULT_SOCIAL_LINKS,
+    },
+  ];
+
+  const legalLinks = site?.legalLinks ?? DEFAULT_LEGAL_LINKS;
+
   return (
     <footer className="home-footer">
       <div className="home-container">
         <div className="home-footer-top">
           <div className="home-footer-brand">
-            <Link href="/" aria-label="Elovate, home">
+            <Link href="/" aria-label={`${siteTitle}, home`}>
               <Image
-                src="/images/logo-color.png"
-                alt="Elovate"
+                src={logoSrc}
+                alt={siteTitle}
                 width={123}
                 height={32}
+                unoptimized={Boolean(site?.siteLogoUrl)}
               />
             </Link>
-            <p>
-              Strategic property management for maximum yield, long-term
-              appreciation, and sustainable value creation across residential and
-              commercial assets.
-            </p>
+            <p>{siteDescription}</p>
           </div>
           <div className="home-footer-links">
             {linkGroups.map((group) => (
               <div key={group.title}>
                 <h3>{group.title}</h3>
-                {group.links.map(([label, href]) => (
-                  <Link href={href} key={label}>
-                    {label}
-                  </Link>
-                ))}
+                {group.links.map(({ label, href, target }) => {
+                  const isExternal =
+                    href.startsWith("http://") || href.startsWith("https://");
+                  return isExternal ? (
+                    <a
+                      href={href}
+                      key={label}
+                      target={target || "_blank"}
+                      rel="noreferrer"
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    <Link href={href} key={label}>
+                      {label}
+                    </Link>
+                  );
+                })}
               </div>
             ))}
             <div>
@@ -74,12 +85,18 @@ export function HomeFooter() {
           </div>
         </div>
         <div className="home-footer-bottom">
-          <span>© 2026 Elovate Immobilien. All rights reserved.</span>
+          <span>© 2026 {siteTitle}. All rights reserved.</span>
           <nav aria-label="Legal">
-            <Link href="/#contact">Terms &amp; Conditions</Link>
-            <Link href="/#contact">Privacy Policy</Link>
-            <Link href="/#contact">Cookie Policy / Cookie Settings</Link>
-            <Link href="/#contact">Imprint</Link>
+            {legalLinks.map(({ label, href, target }) => (
+              <Link
+                href={href}
+                key={label}
+                target={target || undefined}
+                rel={target === "_blank" ? "noreferrer" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
         </div>
       </div>

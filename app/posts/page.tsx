@@ -7,6 +7,7 @@ import { HomeFooter } from "../home-footer";
 import { HomeHeader } from "../home-interactions";
 import { client } from "../lib/apollo-client";
 import { formatPostDate, getPostExcerpt, type Post, type PostsQuery } from "../lib/posts";
+import { getWordPressSiteData } from "../lib/wordpress";
 import { BlogArchiveClient } from "./blog-archive-client";
 
 export default function PostsPage() {
@@ -43,6 +44,7 @@ export default function PostsPage() {
 
 async function PostsArchive() {
   let posts: Post[] = [];
+  const sitePromise = getWordPressSiteData();
 
   try {
     const { data } = await client.query<PostsQuery>({
@@ -63,6 +65,7 @@ async function PostsArchive() {
               categories {
                 nodes {
                   name
+                  slug
                 }
               }
               featuredImage {
@@ -78,16 +81,21 @@ async function PostsArchive() {
       fetchPolicy: "no-cache",
     });
     if (data?.posts?.nodes?.length) {
-      posts = data.posts.nodes.map((p: Post) => ({
-        ...p,
-        category: p.categories?.nodes?.[0]?.name ?? undefined,
-      }));
+      posts = data.posts.nodes.map((p: Post) => {
+        const cats = (p.categories?.nodes ?? []) as Array<{ name: string; slug?: string }>;
+        const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
+        return {
+          ...p,
+          category: preferred?.name ?? undefined,
+        };
+      });
     }
   } catch {
     // WordPress not reachable — show empty state
     posts = [];
   }
 
+  const site = await sitePromise;
   const featuredPost = posts[0] ?? null;
   const gridPosts = posts.length > 1 ? posts.slice(1) : [];
 
@@ -102,7 +110,14 @@ async function PostsArchive() {
 
   return (
     <div className="home-page blog-page">
-      <HomeHeader theme="light" active="Blog" />
+      <HomeHeader
+        theme="light"
+        active="Blog"
+        siteTitle={site.title}
+        siteLogoUrl={site.siteLogoUrl}
+        navLinks={site.headerLinks}
+        initialLanguage={site.language === "de" ? "German (Deutsch)" : "English"}
+      />
 
       <main id="main-content">
         {/* Blog Hero Heading */}
@@ -213,7 +228,7 @@ async function PostsArchive() {
         <BlogNewsletter />
       </main>
 
-      <HomeFooter />
+      <HomeFooter site={site} />
     </div>
   );
 }

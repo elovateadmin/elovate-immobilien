@@ -8,6 +8,7 @@ import { HomeFooter } from "../../home-footer";
 import { HomeHeader } from "../../home-interactions";
 import { client } from "../../lib/apollo-client";
 import { fallbackPosts, formatPostDate, getPostExcerpt, type Post, type PostQuery, type PostsQuery } from "../../lib/posts";
+import { getWordPressSiteData } from "../../lib/wordpress";
 
 export default function PostPage({ params }: PageProps<"/posts/[slug]">) {
   return (
@@ -49,6 +50,7 @@ async function PostContent({
   const { slug } = await params;
   let post: Post | null = null;
   let relatedPosts: Post[] = [];
+  const sitePromise = getWordPressSiteData();
 
   try {
     // Fetch current post + all posts in one round-trip
@@ -71,6 +73,7 @@ async function PostContent({
               categories {
                 nodes {
                   name
+                  slug
                 }
               }
               featuredImage {
@@ -98,6 +101,7 @@ async function PostContent({
                 categories {
                   nodes {
                     name
+                    slug
                   }
                 }
                 featuredImage {
@@ -115,10 +119,11 @@ async function PostContent({
     ]);
 
     if (postResult.data?.post) {
+      const cats = postResult.data.post.categories?.nodes ?? [];
+      const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
       post = {
         ...postResult.data.post,
-        category: (postResult.data.post as Post & { categories?: { nodes?: { name: string }[] } })
-          .categories?.nodes?.[0]?.name ?? undefined,
+        category: preferred?.name ?? undefined,
       };
     }
 
@@ -127,11 +132,14 @@ async function PostContent({
       relatedPosts = allResult.data.posts.nodes
         .filter((p) => p.slug !== slug)
         .slice(0, 3)
-        .map((p) => ({
-          ...p,
-          category: (p as Post & { categories?: { nodes?: { name: string }[] } })
-            .categories?.nodes?.[0]?.name ?? undefined,
-        }));
+        .map((p) => {
+          const cats = p.categories?.nodes ?? [];
+          const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
+          return {
+            ...p,
+            category: preferred?.name ?? undefined,
+          };
+        });
     }
   } catch {
     // WP offline — use fallback for the post itself
@@ -147,11 +155,19 @@ async function PostContent({
     notFound();
   }
 
+  const site = await sitePromise;
   const image = post.featuredImage?.node;
 
   return (
     <div className="home-page blog-page single-post-page">
-      <HomeHeader theme="light" active="Blog" />
+      <HomeHeader
+        theme="light"
+        active="Blog"
+        siteTitle={site.title}
+        siteLogoUrl={site.siteLogoUrl}
+        navLinks={site.headerLinks}
+        initialLanguage={site.language === "de" ? "German (Deutsch)" : "English"}
+      />
 
       <main id="main-content">
         <article className="single-article">
@@ -340,7 +356,7 @@ async function PostContent({
         <BlogNewsletter />
       </main>
 
-      <HomeFooter />
+      <HomeFooter site={site} />
     </div>
   );
 }

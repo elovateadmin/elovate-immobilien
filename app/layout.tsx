@@ -6,6 +6,7 @@ import {
   Instrument_Serif,
 } from "next/font/google";
 import "./globals.css";
+import { getCachedSiteMetadata } from "./lib/wordpress";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,11 +30,18 @@ const instrumentSerif = Instrument_Serif({
   style: ["normal", "italic"],
 });
 
-export const metadata: Metadata = {
-  title: "Elovate Immobilien | Strategic Property Management",
-  description:
-    "Strategic property management for maximum yield, long-term appreciation, and sustainable value creation.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getCachedSiteMetadata();
+
+  return {
+    title: {
+      default: `${site.title} | Strategic Property Management`,
+      template: `%s | ${site.title}`,
+    },
+    description: site.description,
+    ...(site.siteIconUrl ? { icons: { icon: site.siteIconUrl } } : {}),
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

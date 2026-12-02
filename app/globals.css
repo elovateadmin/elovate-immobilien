@@ -2035,6 +2035,14 @@ html:has(.home-page) {
   background: #fff;
 }
 
+.home-journal {
+  background: #f5f5f3;
+}
+
+.home-journal-grid {
+  margin-top: 48px;
+}
+
 .home-contact-grid {
   display: grid;
   gap: 24px;

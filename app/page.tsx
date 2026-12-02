@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 import {
   ArrowDown,
   ArrowDownToLine,
@@ -19,6 +19,8 @@ import {
   ServiceSelector,
 } from "./home-interactions";
 import { HomeFooter } from "./home-footer";
+import { formatPostDate, getPostExcerpt } from "./lib/posts";
+import { getHomeWordPressData } from "./lib/wordpress";
 
 const metrics = [
   {
@@ -153,29 +155,108 @@ const testimonials = [
   },
 ];
 
-const linkGroups = [
-  {
-    title: "Menu",
-    links: [
-      ["Services", "#services"],
-      ["How it works", "#how-it-works"],
-      ["Featured properties", "#properties"],
-      ["Partners", "#partners"],
-      ["Testimonials", "#stories"],
-      ["FAQ", "#faq"],
-      ["Contact", "#contact"],
-    ],
-  },
-  {
-    title: "Social",
-    links: [
-      ["LinkedIn", "#contact"],
-      ["Instagram", "#contact"],
-      ["X / Twitter", "#contact"],
-      ["YouTube", "#contact"],
-    ],
-  },
-];
+async function WpHomeHeader() {
+  const { site } = await getHomeWordPressData();
+  return (
+    <HomeHeader
+      siteTitle={site.title}
+      siteLogoUrl={site.siteLogoUrl}
+      navLinks={site.headerLinks}
+      initialLanguage={site.language === "de" ? "German (Deutsch)" : "English"}
+    />
+  );
+}
+
+async function HomeJournalSection() {
+  const { latestPosts } = await getHomeWordPressData();
+  if (!latestPosts.length) {
+    return null;
+  }
+
+  return (
+    <section className="home-section home-journal" id="journal">
+      <div className="home-container">
+        <div className="home-section-heading home-heading-split">
+          <h2>
+            <span>Perspectives</span>
+            <em>from the journal</em>
+          </h2>
+          <div className="home-intro-copy">
+            <p>
+              Ideas, regulatory updates, and practical perspectives on property
+              management and long-term asset value.
+            </p>
+            <Link
+              className="home-text-link"
+              href="/posts"
+              transitionTypes={["nav-forward"]}
+            >
+              View all articles <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+        <div className="blog-card-grid home-journal-grid">
+          {latestPosts.map((post) => {
+            const image = post.featuredImage?.node;
+            return (
+              <article className="blog-card" key={post.id}>
+                <Link
+                  href={`/posts/${post.slug}`}
+                  className="blog-card-media"
+                  transitionTypes={["nav-forward"]}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  <Image
+                    src={image?.sourceUrl ?? "/property-fallback.jpg"}
+                    alt={image?.altText || post.title}
+                    width={600}
+                    height={400}
+                    unoptimized
+                  />
+                </Link>
+                <div className="blog-card-content">
+                  <span className="blog-card-category">
+                    {post.category ?? ""}
+                  </span>
+                  <h3>
+                    <Link
+                      href={`/posts/${post.slug}`}
+                      transitionTypes={["nav-forward"]}
+                    >
+                      {post.title}
+                    </Link>
+                  </h3>
+                  <p className="blog-card-excerpt">
+                    {getPostExcerpt(post.excerpt)}
+                  </p>
+                  <div className="blog-card-footer">
+                    <span className="blog-card-meta">
+                      {formatPostDate(post.date)} ·{" "}
+                      {post.readTime ?? "5 min read"}
+                    </span>
+                    <Link
+                      href={`/posts/${post.slug}`}
+                      className="blog-card-link"
+                      transitionTypes={["nav-forward"]}
+                    >
+                      Read article <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+async function WpHomeFooter() {
+  const { site } = await getHomeWordPressData();
+  return <HomeFooter site={site} />;
+}
 
 export default function Home() {
   return (
@@ -198,7 +279,9 @@ export default function Home() {
           <div className="home-hero-image" aria-hidden="true">
             <Image src="/images/hero.png" alt="" fill priority sizes="100vw" />
           </div>
-          <HomeHeader />
+          <Suspense fallback={<HomeHeader />}>
+            <WpHomeHeader />
+          </Suspense>
           <div className="home-container home-hero-copy">
             <div className="home-hero-heading">
               <h1>
@@ -711,7 +794,13 @@ export default function Home() {
           </div>
         </section>
 
-        <HomeFooter />
+        <Suspense fallback={null}>
+          <HomeJournalSection />
+        </Suspense>
+
+        <Suspense fallback={<HomeFooter />}>
+          <WpHomeFooter />
+        </Suspense>
       </main>
     </ViewTransition>
   );
