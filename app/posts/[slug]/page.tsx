@@ -1,4 +1,3 @@
-import { gql } from "@apollo/client";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,11 +5,20 @@ import { Suspense, ViewTransition } from "react";
 import { BlogNewsletter } from "../../blog-newsletter";
 import { HomeFooter } from "../../home-footer";
 import { HomeHeader } from "../../home-interactions";
-import { client } from "../../lib/apollo-client";
-import { fallbackPosts, formatPostDate, getPostExcerpt, type Post, type PostQuery, type PostsQuery } from "../../lib/posts";
-import { getWordPressSiteData } from "../../lib/wordpress";
+import { getRequestLocale } from "../../lib/locale";
+import { fallbackPosts, formatPostDate, getPostExcerpt } from "../../lib/posts";
+import {
+  getHomeWordPressData,
+  getWordPressPostBySlug,
+} from "../../lib/wordpress";
 
-export default function PostPage({ params }: PageProps<"/posts/[slug]">) {
+export default function PostPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string | string[] }>;
+}) {
   return (
     <ViewTransition
       enter={{
@@ -36,7 +44,7 @@ export default function PostPage({ params }: PageProps<"/posts/[slug]">) {
           </div>
         }
       >
-        <PostContent params={params} />
+        <PostContent params={params} searchParams={searchParams} />
       </Suspense>
     </ViewTransition>
   );
@@ -44,118 +52,31 @@ export default function PostPage({ params }: PageProps<"/posts/[slug]">) {
 
 async function PostContent({
   params,
+  searchParams,
 }: {
-  params: PageProps<"/posts/[slug]">["params"];
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string | string[] }>;
 }) {
-  const { slug } = await params;
-  let post: Post | null = null;
-  let relatedPosts: Post[] = [];
-  const sitePromise = getWordPressSiteData();
+  const [{ slug }, locale] = await Promise.all([
+    params,
+    getRequestLocale(searchParams),
+  ]);
 
-  try {
-    // Fetch current post + all posts in one round-trip
-    const [postResult, allResult] = await Promise.all([
-      client.query<PostQuery>({
-        query: gql`
-          query postBySlug($slug: ID!) {
-            post(id: $slug, idType: SLUG) {
-              id
-              slug
-              title
-              date
-              content
-              excerpt
-              author {
-                node {
-                  name
-                }
-              }
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  altText
-                }
-              }
-            }
-          }
-        `,
-        variables: { slug },
-        fetchPolicy: "no-cache",
-      }),
-      client.query<PostsQuery>({
-        query: gql`
-          query allPostsForRelated {
-            posts {
-              nodes {
-                id
-                slug
-                title
-                date
-                excerpt
-                categories {
-                  nodes {
-                    name
-                    slug
-                  }
-                }
-                featuredImage {
-                  node {
-                    sourceUrl
-                    altText
-                  }
-                }
-              }
-            }
-          }
-        `,
-        fetchPolicy: "no-cache",
-      }),
-    ]);
+  const [wpData, postResult] = await Promise.all([
+    getHomeWordPressData(locale),
+    getWordPressPostBySlug(slug, locale),
+  ]);
 
-    if (postResult.data?.post) {
-      const cats = postResult.data.post.categories?.nodes ?? [];
-      const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
-      post = {
-        ...postResult.data.post,
-        category: preferred?.name ?? undefined,
-      };
-    }
-
-    // Related = other published posts, max 3
-    if (allResult.data?.posts?.nodes?.length) {
-      relatedPosts = allResult.data.posts.nodes
-        .filter((p) => p.slug !== slug)
-        .slice(0, 3)
-        .map((p) => {
-          const cats = p.categories?.nodes ?? [];
-          const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
-          return {
-            ...p,
-            category: preferred?.name ?? undefined,
-          };
-        });
-    }
-  } catch {
-    // WP offline — use fallback for the post itself
-    post = fallbackPosts.find((p) => p.slug === slug) ?? null;
-    relatedPosts = [];
-  }
-
-  if (!post) {
-    post = fallbackPosts.find((p) => p.slug === slug) ?? null;
-  }
+  const post =
+    postResult.post ?? fallbackPosts.find((p) => p.slug === slug) ?? null;
 
   if (!post) {
     notFound();
   }
 
-  const site = await sitePromise;
+  const { site, content } = wpData;
+  const blogCopy = content.blog;
+  const relatedPosts = postResult.relatedPosts;
   const image = post.featuredImage?.node;
 
   return (
@@ -166,7 +87,11 @@ async function PostContent({
         siteTitle={site.title}
         siteLogoUrl={site.siteLogoUrl}
         navLinks={site.headerLinks}
-        initialLanguage={site.language === "de" ? "German (Deutsch)" : "English"}
+        initialLanguage={locale === "de" ? "German (Deutsch)" : "English"}
+        locale={locale}
+        translations={post.translations}
+        translationBasePath="/posts"
+        headerCopy={content.header}
       />
 
       <main id="main-content">
@@ -179,16 +104,18 @@ async function PostContent({
                 className="single-back-link"
                 transitionTypes={["nav-back"]}
               >
-                ← Back to Journal
+                {blogCopy.backToJournal}
               </Link>
               <h1 className="single-article-title">{post.title}</h1>
               <div className="single-article-meta-row">
                 <span className="single-article-category">
-                  {post.category?.toUpperCase() ?? "PROPERTY MANAGEMENT"}
+                  {post.category?.toUpperCase() ?? "ARTICLE"}
                 </span>
                 <span className="single-article-byline">
-                  By {post.author?.node?.name ?? "the Editorial Team"} ·{" "}
-                  {formatPostDate(post.date)} · {post.readTime ?? "5 min read"}
+                  {blogCopy.byPrefix}{" "}
+                  {post.author?.node?.name ?? "the Editorial Team"} ·{" "}
+                  {formatPostDate(post.date, locale)} ·{" "}
+                  {post.readTime ?? blogCopy.minReadSuffix}
                 </span>
               </div>
             </div>
@@ -217,8 +144,7 @@ async function PostContent({
                 </div>
               </div>
               <figcaption className="single-article-caption">
-                A considered management plan brings clarity to maintenance,
-                operations, and long-term value.
+                {blogCopy.coverCaption}
               </figcaption>
             </figure>
           </div>
@@ -232,19 +158,16 @@ async function PostContent({
 
             {/* Next Chapter CTA Box */}
             <div className="single-cta-box">
-              <h3>Thinking about your property’s next chapter?</h3>
-              <p>
-                Our team can review your property data and propose an operational
-                plan for management, renovation or transition.
-              </p>
+              <h3>{blogCopy.ctaTitle}</h3>
+              <p>{blogCopy.ctaCopy}</p>
               <Link href="/#contact" className="single-cta-link">
-                Talk to our team <span aria-hidden="true">→</span>
+                {blogCopy.ctaLink} <span aria-hidden="true">→</span>
               </Link>
             </div>
 
             {/* Share Article Row */}
             <div className="single-share-row">
-              <span className="single-share-label">Share this article</span>
+              <span className="single-share-label">{blogCopy.shareLabel}</span>
               <div className="single-share-links">
                 <a
                   href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
@@ -285,13 +208,13 @@ async function PostContent({
           <section className="blog-more-section" aria-labelledby="more-heading">
             <div className="home-container">
               <div className="blog-latest-header">
-                <h2 id="more-heading">More perspectives</h2>
+                <h2 id="more-heading">{blogCopy.moreTitle}</h2>
                 <Link
                   href="/posts"
                   className="blog-more-link"
                   transitionTypes={["nav-back"]}
                 >
-                  View all articles <span aria-hidden="true">→</span>
+                  {blogCopy.viewAllArticles} <span aria-hidden="true">→</span>
                 </Link>
               </div>
 
@@ -317,7 +240,7 @@ async function PostContent({
                       </Link>
                       <div className="blog-card-content">
                         <span className="blog-card-category">
-                          {relPost.category ?? "Property management"}
+                          {relPost.category ?? ""}
                         </span>
                         <h3>
                           <Link
@@ -332,15 +255,16 @@ async function PostContent({
                         </p>
                         <div className="blog-card-footer">
                           <span className="blog-card-meta">
-                            {formatPostDate(relPost.date)} ·{" "}
-                            {relPost.readTime ?? "5 min read"}
+                            {formatPostDate(relPost.date, locale)} ·{" "}
+                            {relPost.readTime ?? blogCopy.minReadSuffix}
                           </span>
                           <Link
                             href={`/posts/${relPost.slug}`}
                             className="blog-card-link"
                             transitionTypes={["nav-forward"]}
                           >
-                            Read article <span aria-hidden="true">→</span>
+                            {blogCopy.readArticleLabel}{" "}
+                            <span aria-hidden="true">→</span>
                           </Link>
                         </div>
                       </div>
@@ -353,10 +277,10 @@ async function PostContent({
         )}
 
         {/* Newsletter Section */}
-        <BlogNewsletter />
+        <BlogNewsletter locale={locale} copy={blogCopy} />
       </main>
 
-      <HomeFooter site={site} />
+      <HomeFooter site={site} content={content} locale={locale} />
     </div>
   );
 }

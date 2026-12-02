@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n";
+
 export type Post = {
   id: string;
   slug: string;
@@ -9,6 +11,9 @@ export type Post = {
   categories?: { nodes?: { name: string; slug?: string }[] };
   readTime?: string;
   featured?: boolean;
+  lang?: string;
+  uri?: string;
+  translations?: Partial<Record<Locale, string>>;
   author: { node: { name: string } } | null;
   featuredImage: {
     node: { sourceUrl: string; altText: string | null };
@@ -66,9 +71,9 @@ export function getPostExcerpt(html?: string | null, maxChars = 140): string {
   return clean;
 }
 
-export function formatPostDate(date: string) {
+export function formatPostDate(date: string, locale: Locale = "en") {
   try {
-    return new Intl.DateTimeFormat("en-GB", {
+    return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {
       day: "numeric",
       month: "long",
       year: "numeric",

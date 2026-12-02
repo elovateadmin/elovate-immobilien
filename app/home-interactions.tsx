@@ -2,14 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   startTransition,
   useEffect,
   useState,
+  useTransition,
   ViewTransition,
   type FormEvent,
 } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
+import {
+  LOCALE_COOKIE_NAME,
+  getDefaultHomeContent,
+  type HomeContactFormCopy,
+  type HomeContentData,
+  type HomeServiceOption,
+  type Locale,
+} from "./lib/i18n";
 import {
   DEFAULT_HEADER_LINKS,
   DEFAULT_SITE_TITLE,
@@ -73,6 +83,10 @@ export function HomeHeader({
   siteLogoUrl = null,
   navLinks = DEFAULT_HEADER_LINKS,
   initialLanguage = "English",
+  locale,
+  translations,
+  translationBasePath = "/posts",
+  headerCopy,
 }: {
   theme?: "dark" | "light";
   active?: string;
@@ -80,13 +94,28 @@ export function HomeHeader({
   siteLogoUrl?: string | null;
   navLinks?: NavLinkItem[];
   initialLanguage?: "English" | "German (Deutsch)";
+  locale?: Locale;
+  translations?: Partial<Record<Locale, string>>;
+  translationBasePath?: "/posts" | "/pages";
+  headerCopy?: HomeContentData["header"];
 }) {
+  const router = useRouter();
+  const resolvedLocale: Locale =
+    locale ?? (initialLanguage === "German (Deutsch)" ? "de" : "en");
+  const copy = headerCopy ?? getDefaultHomeContent(resolvedLocale).header;
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  const [language, setLanguage] = useState<"English" | "German (Deutsch)">(
-    initialLanguage,
-  );
+  const [isSwitching, startSwitchTransition] = useTransition();
+  const [pendingLocale, setPendingLocale] = useState<Locale | null>(null);
+  const activeLocale = isSwitching && pendingLocale ? pendingLocale : resolvedLocale;
+  const language: "English" | "German (Deutsch)" =
+    activeLocale === "de" ? "German (Deutsch)" : "English";
   const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = resolvedLocale;
+  }, [resolvedLocale]);
 
   useEffect(() => {
     const updateScrollState = () => {
@@ -97,6 +126,32 @@ export function HomeHeader({
     window.addEventListener("scroll", updateScrollState, { passive: true });
     return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
+
+  function handleLanguageSelect(nextLocale: Locale) {
+    setPendingLocale(nextLocale);
+    setLanguageMenuOpen(false);
+    document.cookie = `${LOCALE_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
+    document.documentElement.lang = nextLocale;
+
+    const translatedSlug = translations?.[nextLocale];
+    startSwitchTransition(() => {
+      if (translatedSlug) {
+        router.push(`${translationBasePath}/${translatedSlug}`);
+        router.refresh();
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("lang")) {
+        params.set("lang", nextLocale);
+        const query = params.toString();
+        router.replace(
+          `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+        );
+      }
+      router.refresh();
+    });
+  }
 
   const links = navLinks.length > 0 ? navLinks : DEFAULT_HEADER_LINKS;
   const resolvedColorLogo = siteLogoUrl || "/images/logo-color.png";
@@ -123,7 +178,7 @@ export function HomeHeader({
         </Link>
         <nav
           className={menuOpen ? "home-nav is-open" : "home-nav"}
-          aria-label="Main navigation"
+          aria-label={copy.navAriaLabel}
         >
           {links.map(({ label, href, target }) => {
             const isActive =
@@ -151,7 +206,7 @@ export function HomeHeader({
           <button
             className="home-language"
             type="button"
-            aria-label={`Selected language: ${language}`}
+            aria-label={`${copy.selectedLanguagePrefix} ${language}`}
             aria-haspopup="menu"
             aria-expanded={languageMenuOpen}
             onClick={() => setLanguageMenuOpen((open) => !open)}
@@ -170,10 +225,7 @@ export function HomeHeader({
                 type="button"
                 role="menuitemradio"
                 aria-checked={language === "English"}
-                onClick={() => {
-                  setLanguage("English");
-                  setLanguageMenuOpen(false);
-                }}
+                onClick={() => handleLanguageSelect("en")}
               >
                 <Image src="/images/flag.png" alt="" width={27} height={16} />
                 English
@@ -182,10 +234,7 @@ export function HomeHeader({
                 type="button"
                 role="menuitemradio"
                 aria-checked={language === "German (Deutsch)"}
-                onClick={() => {
-                  setLanguage("German (Deutsch)");
-                  setLanguageMenuOpen(false);
-                }}
+                onClick={() => handleLanguageSelect("de")}
               >
                 <GermanFlag />
                 German (Deutsch)
@@ -196,7 +245,7 @@ export function HomeHeader({
         <button
           className="home-menu-toggle"
           type="button"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-label={menuOpen ? copy.closeNavLabel : copy.openNavLabel}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
@@ -217,8 +266,9 @@ function GermanFlag() {
   );
 }
 
-export function ContactForm() {
-  const [profile, setProfile] = useState("Property Owner");
+export function ContactForm({ copy }: { copy?: HomeContactFormCopy }) {
+  const formCopy = copy ?? getDefaultHomeContent("en").contact.form;
+  const [profileIndex, setProfileIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -228,16 +278,16 @@ export function ContactForm() {
 
   return (
     <form className="home-proposal-form" onSubmit={handleSubmit}>
-      <h3>Request a proposal</h3>
+      <h3>{formCopy.title}</h3>
       <fieldset>
-        <legend>Profile</legend>
+        <legend>{formCopy.profileLegend}</legend>
         <div className="home-profile-options">
-          {["Property Owner", "WEG", "Tenant"].map((option) => (
+          {formCopy.profiles.map((option, idx) => (
             <button
-              aria-pressed={profile === option}
-              className={profile === option ? "is-selected" : ""}
+              aria-pressed={profileIndex === idx}
+              className={profileIndex === idx ? "is-selected" : ""}
               key={option}
-              onClick={() => setProfile(option)}
+              onClick={() => setProfileIndex(idx)}
               type="button"
             >
               {option}
@@ -246,80 +296,60 @@ export function ContactForm() {
         </div>
       </fieldset>
       <label>
-        Property Type
+        {formCopy.propertyTypeLabel}
         <select defaultValue="" required>
           <option value="" disabled>
-            Select property type
+            {formCopy.propertyTypePlaceholder}
           </option>
-          <option>Residential</option>
-          <option>Commercial</option>
-          <option>Mixed-use</option>
+          {formCopy.propertyTypes.map((typeOption) => (
+            <option key={typeOption}>{typeOption}</option>
+          ))}
         </select>
       </label>
       <label>
-        Number of Units
+        {formCopy.unitsLabel}
         <input
           min="1"
           name="units"
-          placeholder="Enter number of units"
+          placeholder={formCopy.unitsPlaceholder}
           required
           type="number"
         />
       </label>
       <label>
-        City
-        <input name="city" placeholder="Enter city" required />
+        {formCopy.cityLabel}
+        <input name="city" placeholder={formCopy.cityPlaceholder} required />
       </label>
       <label className="home-consent">
         <input required type="checkbox" />
-        <span>
-          I agree to be contacted about the proposal and understand that actual
-          costs and timelines are confirmed during review.
-        </span>
+        <span>{formCopy.consentText}</span>
       </label>
       <button className="home-button home-button-primary" type="submit">
-        {submitted ? "Request received" : "Submit proposal request"}
+        {submitted ? formCopy.submittedLabel : formCopy.submitLabel}
       </button>
       {submitted && (
         <p className="home-form-status" role="status">
-          Thank you. Our team will be in touch.
+          {formCopy.submittedMessage}
         </p>
       )}
     </form>
   );
 }
 
-const serviceOptions = [
-  {
-    title: "Holistic property management",
-    description:
-      "We handle all aspects of property management—from condominium and tenancy management to technical support. With clear processes, digital transparency, and our strong network, we ensure value retention, efficiency, and satisfied owners and tenants.",
-  },
-  {
-    title: "Real estate valuation & strategic development",
-    description:
-      "We assess each property’s condition, market position, and potential, then shape a practical development plan to strengthen its long-term value.",
-  },
-  {
-    title: "Predictive maintenance",
-    description:
-      "We monitor building needs, plan maintenance ahead, and coordinate timely interventions to reduce disruption and protect your property over time.",
-  },
-  {
-    title: "Financial clarity & control",
-    description:
-      "Clear budgets, dependable reporting, and ongoing oversight help you understand costs, track performance, and make informed decisions.",
-  },
-  {
-    title: "Personal service & reliability",
-    description:
-      "A dedicated point of contact keeps communication direct, follows up on open tasks, and coordinates the right support for owners and tenants.",
-  },
-];
+const defaultServiceOptions = getDefaultHomeContent("en").services.options;
 
-export function ServiceSelector() {
+export function ServiceSelector({
+  options = defaultServiceOptions,
+  ctaLabel = "Get consultation",
+  ariaLabel = "Our services",
+}: {
+  options?: HomeServiceOption[];
+  ctaLabel?: string;
+  ariaLabel?: string;
+}) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const selectedService = serviceOptions[selectedIndex];
+  const safeOptions = options.length > 0 ? options : defaultServiceOptions;
+  const selectedService = safeOptions[selectedIndex] ?? safeOptions[0];
 
   return (
     <div className="home-service-panel">
@@ -334,16 +364,16 @@ export function ServiceSelector() {
           <h3>{selectedService.title}</h3>
           <p>{selectedService.description}</p>
           <a className="home-button home-button-outline" href="#contact">
-            Get consultation
+            {ctaLabel}
           </a>
         </div>
       </ViewTransition>
-      <div className="home-service-nav" role="group" aria-label="Our services">
-        {serviceOptions.map((service, index) => (
+      <div className="home-service-nav" role="group" aria-label={ariaLabel}>
+        {safeOptions.map((service, index) => (
           <button
             aria-pressed={selectedIndex === index}
             className={selectedIndex === index ? "is-current" : ""}
-            key={service.title}
+            key={`${index}-${service.title}`}
             onClick={() => startTransition(() => setSelectedIndex(index))}
             type="button"
           >
@@ -393,13 +423,14 @@ const partners = [
 
 const partnerList = [...partners, ...partners];
 
-export function PartnerCarousel() {
+export function PartnerCarousel({
+  ariaLabel = "Illustrative partner marks",
+}: {
+  ariaLabel?: string;
+}) {
   return (
     <div className="home-partner-carousel">
-      <div
-        className="home-partner-window"
-        aria-label="Illustrative partner marks"
-      >
+      <div className="home-partner-window" aria-label={ariaLabel}>
         <div className="home-partner-track">
           <div className="home-partner-strip">
             {partnerList.map((partner, index) => (

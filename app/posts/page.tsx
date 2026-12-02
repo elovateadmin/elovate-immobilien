@@ -1,16 +1,22 @@
-import { gql } from "@apollo/client";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, ViewTransition } from "react";
 import { BlogNewsletter } from "../blog-newsletter";
 import { HomeFooter } from "../home-footer";
 import { HomeHeader } from "../home-interactions";
-import { client } from "../lib/apollo-client";
-import { formatPostDate, getPostExcerpt, type Post, type PostsQuery } from "../lib/posts";
-import { getWordPressSiteData } from "../lib/wordpress";
+import { getRequestLocale } from "../lib/locale";
+import { formatPostDate, getPostExcerpt } from "../lib/posts";
+import {
+  getHomeWordPressData,
+  getWordPressPosts,
+} from "../lib/wordpress";
 import { BlogArchiveClient } from "./blog-archive-client";
 
-export default function PostsPage() {
+export default function PostsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string | string[] }>;
+}) {
   return (
     <ViewTransition
       enter={{
@@ -36,75 +42,37 @@ export default function PostsPage() {
           </div>
         }
       >
-        <PostsArchive />
+        <PostsArchive searchParams={searchParams} />
       </Suspense>
     </ViewTransition>
   );
 }
 
-async function PostsArchive() {
-  let posts: Post[] = [];
-  const sitePromise = getWordPressSiteData();
+async function PostsArchive({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string | string[] }>;
+}) {
+  const locale = await getRequestLocale(searchParams);
+  const [wpData, posts] = await Promise.all([
+    getHomeWordPressData(locale),
+    getWordPressPosts(locale),
+  ]);
 
-  try {
-    const { data } = await client.query<PostsQuery>({
-      query: gql`
-        query allPosts {
-          posts {
-            nodes {
-              id
-              slug
-              title
-              date
-              excerpt
-              author {
-                node {
-                  name
-                }
-              }
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  altText
-                }
-              }
-            }
-          }
-        }
-      `,
-      fetchPolicy: "no-cache",
-    });
-    if (data?.posts?.nodes?.length) {
-      posts = data.posts.nodes.map((p: Post) => {
-        const cats = (p.categories?.nodes ?? []) as Array<{ name: string; slug?: string }>;
-        const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
-        return {
-          ...p,
-          category: preferred?.name ?? undefined,
-        };
-      });
-    }
-  } catch {
-    // WordPress not reachable — show empty state
-    posts = [];
-  }
+  const { site, content } = wpData;
+  const blogCopy = content.blog;
 
-  const site = await sitePromise;
   const featuredPost = posts[0] ?? null;
   const gridPosts = posts.length > 1 ? posts.slice(1) : [];
 
-  // Unique category names from real WP posts (preserving insertion order)
   const wpCategories = [
     ...new Set(
       posts
         .map((p) => p.category)
-        .filter((c): c is string => c !== undefined && c !== null && c.trim().length > 0),
+        .filter(
+          (c): c is string =>
+            c !== undefined && c !== null && c.trim().length > 0,
+        ),
     ),
   ];
 
@@ -116,23 +84,22 @@ async function PostsArchive() {
         siteTitle={site.title}
         siteLogoUrl={site.siteLogoUrl}
         navLinks={site.headerLinks}
-        initialLanguage={site.language === "de" ? "German (Deutsch)" : "English"}
+        initialLanguage={locale === "de" ? "German (Deutsch)" : "English"}
+        locale={locale}
+        headerCopy={content.header}
       />
 
       <main id="main-content">
         {/* Blog Hero Heading */}
         <section className="blog-hero-section">
           <div className="home-container">
-            <span className="blog-eyebrow">THE ELOVATE JOURNAL</span>
+            <span className="blog-eyebrow">{blogCopy.eyebrow}</span>
             <div className="blog-hero-split">
               <h1 className="blog-hero-title">
-                <span>Perspectives on property,</span>
-                <em>for lasting value.</em>
+                <span>{blogCopy.heroTitleTop}</span>
+                <em>{blogCopy.heroTitleEmphasis}</em>
               </h1>
-              <p className="blog-hero-copy">
-                Ideas, expertise and considered perspectives on property
-                management, investment and the places we call home.
-              </p>
+              <p className="blog-hero-copy">{blogCopy.heroCopy}</p>
             </div>
           </div>
         </section>
@@ -175,7 +142,7 @@ async function PostsArchive() {
                 </Link>
                 <div className="blog-featured-content">
                   <span className="blog-featured-tag">
-                    FEATURED ARTICLE
+                    {blogCopy.featuredTag}
                     {featuredPost.category
                       ? ` / ${featuredPost.category.toUpperCase()}`
                       : ""}
@@ -193,15 +160,15 @@ async function PostsArchive() {
                   </p>
                   <div className="blog-featured-meta">
                     <span>
-                      {formatPostDate(featuredPost.date)} ·{" "}
-                      {featuredPost.readTime ?? "5 min read"}
+                      {formatPostDate(featuredPost.date, locale)} ·{" "}
+                      {featuredPost.readTime ?? blogCopy.minReadSuffix}
                     </span>
                     <Link
                       href={`/posts/${featuredPost.slug}`}
                       className="blog-featured-link"
                       transitionTypes={["nav-forward"]}
                     >
-                      Read the story <span aria-hidden="true">→</span>
+                      {blogCopy.readStoryLabel} <span aria-hidden="true">→</span>
                     </Link>
                   </div>
                 </div>
@@ -210,25 +177,30 @@ async function PostsArchive() {
           </section>
         )}
 
-        {/* Empty state when WordPress is offline / no posts */}
+        {/* Empty state when WordPress is offline / no posts in selected language */}
         {!featuredPost && (
           <section className="blog-featured-section">
             <div className="home-container">
               <div className="blog-empty-hero">
-                <p>No articles published yet. Check back soon.</p>
+                <p>{blogCopy.emptyHero}</p>
               </div>
             </div>
           </section>
         )}
 
         {/* Latest Perspectives Grid with Filters and Pagination */}
-        <BlogArchiveClient posts={gridPosts} categories={wpCategories} />
+        <BlogArchiveClient
+          posts={gridPosts}
+          categories={wpCategories}
+          locale={locale}
+          copy={blogCopy}
+        />
 
         {/* Newsletter Callout */}
-        <BlogNewsletter />
+        <BlogNewsletter locale={locale} copy={blogCopy} />
       </main>
 
-      <HomeFooter site={site} />
+      <HomeFooter site={site} content={content} locale={locale} />
     </div>
   );
 }

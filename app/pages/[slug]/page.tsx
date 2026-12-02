@@ -4,15 +4,18 @@ import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 import { HomeFooter } from "../../home-footer";
 import { HomeHeader } from "../../home-interactions";
+import { getRequestLocale } from "../../lib/locale";
 import {
+  getHomeWordPressData,
   getWordPressPageBySlug,
-  getWordPressSiteData,
 } from "../../lib/wordpress";
 
 export default function WordPressPageRoute({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string | string[] }>;
 }) {
   return (
     <ViewTransition
@@ -39,7 +42,7 @@ export default function WordPressPageRoute({
           </div>
         }
       >
-        <WordPressPageContent params={params} />
+        <WordPressPageContent params={params} searchParams={searchParams} />
       </Suspense>
     </ViewTransition>
   );
@@ -47,19 +50,25 @@ export default function WordPressPageRoute({
 
 async function WordPressPageContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string | string[] }>;
 }) {
-  const { slug } = await params;
-  const [page, site] = await Promise.all([
-    getWordPressPageBySlug(slug),
-    getWordPressSiteData(),
+  const [{ slug }, locale] = await Promise.all([
+    params,
+    getRequestLocale(searchParams),
+  ]);
+  const [wpData, page] = await Promise.all([
+    getHomeWordPressData(locale),
+    getWordPressPageBySlug(slug, locale),
   ]);
 
   if (!page) {
     notFound();
   }
 
+  const { site, content } = wpData;
   const coverImage = page.featuredImage?.node;
 
   return (
@@ -69,9 +78,11 @@ async function WordPressPageContent({
         siteTitle={site.title}
         siteLogoUrl={site.siteLogoUrl}
         navLinks={site.headerLinks}
-        initialLanguage={
-          site.language === "de" ? "German (Deutsch)" : "English"
-        }
+        initialLanguage={locale === "de" ? "German (Deutsch)" : "English"}
+        locale={locale}
+        translations={page.translations}
+        translationBasePath="/pages"
+        headerCopy={content.header}
       />
 
       <main id="main-content">
@@ -83,11 +94,13 @@ async function WordPressPageContent({
                 className="single-back-link"
                 transitionTypes={["nav-back"]}
               >
-                ← Back to Home
+                {content.blog.backToHome}
               </Link>
               <h1 className="single-article-title">{page.title}</h1>
               <div className="single-article-meta-row">
-                <span className="single-article-category">PAGE</span>
+                <span className="single-article-category">
+                  {content.blog.pageLabel}
+                </span>
                 <span className="single-article-byline">{site.title}</span>
               </div>
             </div>
@@ -119,7 +132,7 @@ async function WordPressPageContent({
         </article>
       </main>
 
-      <HomeFooter site={site} />
+      <HomeFooter site={site} content={content} locale={locale} />
     </div>
   );
 }

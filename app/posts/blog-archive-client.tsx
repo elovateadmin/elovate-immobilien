@@ -3,46 +3,68 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { getDefaultHomeContent, type HomeContentData, type Locale } from "../lib/i18n";
 import { formatPostDate, getPostExcerpt, type Post } from "../lib/posts";
 
 export function BlogArchiveClient({
   posts,
   categories,
+  locale = "en",
+  copy,
 }: {
   posts: Post[];
   categories: string[];
+  locale?: Locale;
+  copy?: HomeContentData["blog"];
 }) {
-  const [selectedCategory, setSelectedCategory] = useState("All articles");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+
+  const resolved = copy ?? getDefaultHomeContent(locale).blog;
 
   // Nothing to show at all — hide the whole section
   if (posts.length === 0) {
     return null;
   }
 
-  const allCategories = ["All articles", ...categories];
-
-  const filteredPosts =
-    selectedCategory === "All articles"
-      ? posts
-      : posts.filter(
-          (p) =>
-            p.category?.toLowerCase() === selectedCategory.toLowerCase(),
-        );
+  const filteredPosts = !selectedCategory
+    ? posts
+    : posts.filter(
+      (p) => p.category?.toLowerCase() === selectedCategory.toLowerCase(),
+    );
 
   const countString = String(filteredPosts.length).padStart(2, "0");
+  const countLabel =
+    filteredPosts.length === 1
+      ? resolved.articlesSingularLabel
+      : resolved.articlesPluralLabel;
 
   return (
     <section className="blog-latest-section" aria-labelledby="latest-heading">
       <div className="home-container">
         <div className="blog-latest-header">
-          <h2 id="latest-heading">Latest perspectives</h2>
-          <span className="blog-article-count">{countString} ARTICLES</span>
+          <h2 id="latest-heading">{resolved.latestTitle}</h2>
+          <span className="blog-article-count">
+            {countString} {countLabel}
+          </span>
         </div>
 
-        {/* Category filters — only rendered if there's more than one category */}
-        <div className="blog-category-filters" role="group" aria-label="Filter by category">
-          {allCategories.map((cat) => (
+        <div
+          className="blog-category-filters"
+          role="group"
+          aria-label={resolved.allArticlesLabel}
+        >
+          <button
+            type="button"
+            className={selectedCategory === null ? "is-active" : ""}
+            onClick={() => {
+              setSelectedCategory(null);
+              setCurrentPage(1);
+            }}
+          >
+            {resolved.allArticlesLabel}
+          </button>
+          {categories.map((cat) => (
             <button
               key={cat}
               type="button"
@@ -95,14 +117,16 @@ export function BlogArchiveClient({
                     </p>
                     <div className="blog-card-footer">
                       <span className="blog-card-meta">
-                        {formatPostDate(post.date)} · {post.readTime ?? "5 min read"}
+                        {formatPostDate(post.date, locale)} ·{" "}
+                        {post.readTime ?? resolved.minReadSuffix}
                       </span>
                       <Link
                         href={`/posts/${post.slug}`}
                         className="blog-card-link"
                         transitionTypes={["nav-forward"]}
                       >
-                        Read article <span aria-hidden="true">→</span>
+                        {resolved.readArticleLabel}{" "}
+                        <span aria-hidden="true">→</span>
                       </Link>
                     </div>
                   </div>
@@ -111,42 +135,27 @@ export function BlogArchiveClient({
             })}
           </div>
         ) : (
-          <p className="blog-empty-state">
-            No articles found in this category.
-          </p>
+          <p className="blog-empty-state">{resolved.emptyCategory}</p>
         )}
 
         <nav className="blog-pagination" aria-label="Pagination">
-          <button
-            type="button"
-            className={currentPage === 1 ? "is-active" : ""}
-            onClick={() => setCurrentPage(1)}
-            aria-current={currentPage === 1 ? "page" : undefined}
-          >
-            1
-          </button>
-          <button
-            type="button"
-            className={currentPage === 2 ? "is-active" : ""}
-            onClick={() => setCurrentPage(2)}
-            aria-current={currentPage === 2 ? "page" : undefined}
-          >
-            2
-          </button>
-          <button
-            type="button"
-            className={currentPage === 3 ? "is-active" : ""}
-            onClick={() => setCurrentPage(3)}
-            aria-current={currentPage === 3 ? "page" : undefined}
-          >
-            3
-          </button>
+          {[1, 2, 3].map((pageNum) => (
+            <button
+              key={pageNum}
+              type="button"
+              className={currentPage === pageNum ? "is-active" : ""}
+              onClick={() => setCurrentPage(pageNum)}
+              aria-current={currentPage === pageNum ? "page" : undefined}
+            >
+              {pageNum}
+            </button>
+          ))}
           <button
             type="button"
             className="blog-pagination-next"
             onClick={() => setCurrentPage((p) => Math.min(3, p + 1))}
           >
-            Next <span aria-hidden="true">→</span>
+            {resolved.nextLabel} <span aria-hidden="true">→</span>
           </button>
         </nav>
       </div>

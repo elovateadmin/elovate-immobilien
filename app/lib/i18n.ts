@@ -1,0 +1,981 @@
+export type Locale = "en" | "de";
+
+export const DEFAULT_LOCALE: Locale = "en";
+export const LOCALE_COOKIE_NAME = "elovate_lang";
+
+export function normalizeLocale(value?: string | null): Locale {
+  if (!value) return DEFAULT_LOCALE;
+  const clean = value.trim().toLowerCase();
+  if (clean.startsWith("de") || clean.includes("deutsch") || clean.includes("german")) {
+    return "de";
+  }
+  return "en";
+}
+
+export type HomeMetricItem = {
+  label: string;
+  value: string;
+  bars: number[];
+};
+
+export type HomeServiceOption = {
+  title: string;
+  description: string;
+};
+
+export type HomeStepItem = {
+  title: string;
+  text: string;
+};
+
+export type HomePropertyItem = {
+  name: string;
+  location: string;
+  image: string;
+  imageCrop?: "azura" | "serenity" | "lisbon";
+  description: string;
+  specs: string[];
+  figures?: Array<[string, string]>;
+  illustrative?: boolean;
+};
+
+export type HomeTestimonialItem = {
+  name: string;
+  role: string;
+  image: string;
+  quote: string;
+};
+
+export type HomePriorityItem = {
+  title: string;
+  text: string;
+};
+
+export type HomeFaqItem = {
+  question: string;
+  answer: string;
+};
+
+export type HomeContactFormCopy = {
+  title: string;
+  profileLegend: string;
+  profiles: string[];
+  propertyTypeLabel: string;
+  propertyTypePlaceholder: string;
+  propertyTypes: string[];
+  unitsLabel: string;
+  unitsPlaceholder: string;
+  cityLabel: string;
+  cityPlaceholder: string;
+  consentText: string;
+  submitLabel: string;
+  submittedLabel: string;
+  submittedMessage: string;
+};
+
+export type HomeContentData = {
+  hero: {
+    titlePrefix: string;
+    titleEmphasis: string;
+    description: string;
+    primaryCta: string;
+    secondaryCta: string;
+    scrollLabel: string;
+  };
+  numbers: {
+    headingTop: string;
+    headingEmphasis: string;
+    introParagraph1: string;
+    introParagraph2: string;
+    metrics: HomeMetricItem[];
+    source: string;
+  };
+  services: {
+    headingTop: string;
+    headingEmphasis: string;
+    intro: string;
+    imageAlt: string;
+    ctaLabel: string;
+    selectorAriaLabel: string;
+    howItWorksTitle: string;
+    stepLabel: string;
+    options: HomeServiceOption[];
+    steps: HomeStepItem[];
+  };
+  properties: {
+    headingTop: string;
+    headingEmphasis: string;
+    intro: string;
+    viewAllLabel: string;
+    bottomNote: string;
+    bookNowLabel: string;
+    brochureLabel: string;
+    illustrativeBadge: string;
+    illustrativeNoteLine1: string;
+    illustrativeNoteLine2: string;
+    items: HomePropertyItem[];
+  };
+  partners: {
+    headingTop: string;
+    headingEmphasis: string;
+    description: string;
+    carouselAriaLabel: string;
+  };
+  testimonials: {
+    headingTop: string;
+    headingEmphasis: string;
+    disclaimer: string;
+    items: HomeTestimonialItem[];
+    caseStudy: {
+      title: string;
+      description: string;
+      beforeCaption: string;
+      afterCaption: string;
+      beforeAlt: string;
+      afterAlt: string;
+    };
+  };
+  sustainability: {
+    headingTop: string;
+    headingEmphasis: string;
+    intro: string;
+    imageAlt: string;
+    imageCaption: string;
+    label: string;
+    closingNote: string;
+    priorities: HomePriorityItem[];
+  };
+  faq: {
+    heading: string;
+    intro: string;
+    items: HomeFaqItem[];
+  };
+  journal: {
+    headingTop: string;
+    headingEmphasis: string;
+    intro: string;
+    viewAllLabel: string;
+    readArticleLabel: string;
+    minReadLabel: string;
+  };
+  contact: {
+    headingTop: string;
+    headingEmphasis: string;
+    disclaimer: string;
+    detailsTitle: string;
+    phoneLabel: string;
+    phoneValue: string;
+    emailLabel: string;
+    emailValue: string;
+    addressLabel: string;
+    addressLine1: string;
+    addressLine2: string;
+    hoursLabel: string;
+    hoursValue: string;
+    mapAlt: string;
+    emergencyTitle: string;
+    emergencyDescription: string;
+    emergencyNumberPrefix: string;
+    emergencyNumberValue: string;
+    form: HomeContactFormCopy;
+  };
+  blog: {
+    eyebrow: string;
+    heroTitleTop: string;
+    heroTitleEmphasis: string;
+    heroCopy: string;
+    featuredTag: string;
+    readStoryLabel: string;
+    latestTitle: string;
+    articlesSingularLabel: string;
+    articlesPluralLabel: string;
+    allArticlesLabel: string;
+    readArticleLabel: string;
+    emptyCategory: string;
+    emptyHero: string;
+    nextLabel: string;
+    newsletterHeadingTop: string;
+    newsletterHeadingEmphasis: string;
+    newsletterCopy: string;
+    newsletterPlaceholder: string;
+    newsletterSubscribe: string;
+    newsletterSuccess: string;
+    newsletterDisclaimer: string;
+    backToJournal: string;
+    backToHome: string;
+    byPrefix: string;
+    minReadSuffix: string;
+    coverCaption: string;
+    ctaTitle: string;
+    ctaCopy: string;
+    ctaLink: string;
+    shareLabel: string;
+    moreTitle: string;
+    viewAllArticles: string;
+    loadingJournal: string;
+    loadingArticle: string;
+    loadingPage: string;
+    pageLabel: string;
+  };
+  footer: {
+    menuHeading: string;
+    socialHeading: string;
+    contactHeading: string;
+    phoneLabel: string;
+    emailLabel: string;
+    addressLabel: string;
+    hoursLabel: string;
+    copyrightSuffix: string;
+  };
+  header: {
+    navAriaLabel: string;
+    openNavLabel: string;
+    closeNavLabel: string;
+    selectedLanguagePrefix: string;
+  };
+};
+
+const EN_CONTENT: HomeContentData = {
+  hero: {
+    titlePrefix: "Strategic Management",
+    titleEmphasis: "for Maximum Yield.",
+    description:
+      "Beyond traditional property management, we drive sustainable value creation for your assets. From targeted modernizations and energy efficiency upgrades to strategic market positioning, we ensure your portfolio delivers maximum yield while securing long-term appreciation.",
+    primaryCta: "Request a custom proposal",
+    secondaryCta: "Explore our services",
+    scrollLabel: "Scroll to company results",
+  },
+  numbers: {
+    headingTop: "Reliable facilities",
+    headingEmphasis: "for stable investments",
+    introParagraph1:
+      "Our assets are not just square meters, it’s an opportunity for your capital to work for you.",
+    introParagraph2:
+      "We carefully select the best investment offers for our clients.",
+    metrics: [
+      {
+        label: "Total return",
+        value: "19%",
+        bars: [10, 18, 14, 22, 28, 32, 26, 36, 42, 48],
+      },
+      {
+        label: "Cumulative net cashflow",
+        value: "$820,000",
+        bars: [20, 28, 16, 32, 24, 36, 28, 40, 44, 48],
+      },
+      {
+        label: "Average IRR",
+        value: "14%",
+        bars: [16, 24, 12, 20, 30, 22, 36, 40, 44, 48],
+      },
+    ],
+    source: "Source: Internal data.",
+  },
+  services: {
+    headingTop: "Maximize your",
+    headingEmphasis: "property’s value",
+    intro:
+      "We handle all aspects of property management—from condominium and tenancy management to technical support.",
+    imageAlt: "Modern residential architecture",
+    ctaLabel: "Get consultation",
+    selectorAriaLabel: "Our services",
+    howItWorksTitle: "How it works",
+    stepLabel: "Step",
+    options: [
+      {
+        title: "Holistic property management",
+        description:
+          "We handle all aspects of property management—from condominium and tenancy management to technical support. With clear processes, digital transparency, and our strong network, we ensure value retention, efficiency, and satisfied owners and tenants.",
+      },
+      {
+        title: "Real estate valuation & strategic development",
+        description:
+          "We assess each property’s condition, market position, and potential, then shape a practical development plan to strengthen its long-term value.",
+      },
+      {
+        title: "Predictive maintenance",
+        description:
+          "We monitor building needs, plan maintenance ahead, and coordinate timely interventions to reduce disruption and protect your property over time.",
+      },
+      {
+        title: "Financial clarity & control",
+        description:
+          "Clear budgets, dependable reporting, and ongoing oversight help you understand costs, track performance, and make informed decisions.",
+      },
+      {
+        title: "Personal service & reliability",
+        description:
+          "A dedicated point of contact keeps communication direct, follows up on open tasks, and coordinates the right support for owners and tenants.",
+      },
+    ],
+    steps: [
+      {
+        title: "Analysis",
+        text: "We review property data, tenancy, and current operations to identify risks, opportunities, and operational gaps.",
+      },
+      {
+        title: "Proposal",
+        text: "You receive a tailored service proposal with scope, pricing, KPIs, and a clear implementation plan.",
+      },
+      {
+        title: "Transition",
+        text: "We hand over documents, contacts, and operational access, then set up reporting, workflows, and launch readiness.",
+      },
+      {
+        title: "Management",
+        text: "You get regular updates, financial summaries, proactive issue resolution, and a dedicated contact person.",
+      },
+    ],
+  },
+  properties: {
+    headingTop: "Featured",
+    headingEmphasis: "properties",
+    intro:
+      "Explore a selection of properties, with key details and investment information at a glance.",
+    viewAllLabel: "View all properties",
+    bottomNote: "Selected properties",
+    bookNowLabel: "Book now",
+    brochureLabel: "Download brochure",
+    illustrativeBadge: "Illustrative listing",
+    illustrativeNoteLine1: "Illustrative property.",
+    illustrativeNoteLine2: "No investment figures provided.",
+    items: [
+      {
+        name: "Azura Villa",
+        location: "Greece / Cyclades / Mykonos",
+        image: "/images/property-azura.jpg",
+        imageCrop: "azura",
+        description:
+          "More than a residence: a curated living concept with private concierge, peaceful courtyards, and custom interiors for daily life.",
+        specs: ["650 m²", "2 floors", "8 beds", "2 baths"],
+        figures: [
+          ["Invest", "$7,000"],
+          ["IRR", "10%"],
+          ["Return", "$11,275"],
+        ],
+      },
+      {
+        name: "Serenity Harbor",
+        location: "Italy / Tuscany / Siena",
+        image: "/images/property-azura.jpg",
+        imageCrop: "serenity",
+        description:
+          "A tranquil retreat among rolling hills, with lush gardens, a pool, and countryside views, ideal for relaxation and events.",
+        specs: ["550 m²", "3 floors", "8 beds", "3 baths"],
+        figures: [
+          ["Acquire", "$9,500"],
+          ["IRR", "12%"],
+          ["Return", "$14,500"],
+        ],
+      },
+      {
+        name: "Lisbon Miradouro",
+        location: "Portugal / Lisbon / Alfama",
+        image: "/images/property-lisbon.png",
+        imageCrop: "lisbon",
+        description:
+          "A multi-floor residence with panoramic city views, contemporary finishes, and excellent access to Lisbon's cultural district.",
+        specs: ["420 m²", "2 floors", "6 beds", "2 baths"],
+        illustrative: true,
+      },
+    ],
+  },
+  partners: {
+    headingTop: "Partnership",
+    headingEmphasis: "Our Partners",
+    description:
+      "A network of specialists across energy, building services and property operations. Illustrative partner marks.",
+    carouselAriaLabel: "Illustrative partner marks",
+  },
+  testimonials: {
+    headingTop: "Testimonials",
+    headingEmphasis: "Client stories",
+    disclaimer:
+      "Sample testimonials for illustration only. Actual endorsements, results, and property outcomes are confirmed during review.",
+    items: [
+      {
+        name: "Anna Peters",
+        role: "Property Owner · Apartment building",
+        image: "/images/portrait-anna.png",
+        quote:
+          "The onboarding was clear, reporting is easy to follow, and the team helped us improve operational visibility from day one.",
+      },
+      {
+        name: "Marcus Klein",
+        role: "WEG Administrator · Mixed-use complex",
+        image: "/images/portrait-marcus.png",
+        quote:
+          "The team helped us structure maintenance planning, communication, and budgeting in a way that made sense for our community.",
+      },
+      {
+        name: "Sofia Lopez",
+        role: "Tenant · Residential portfolio",
+        image: "/images/portrait-sofia.png",
+        quote:
+          "Response times are fast, and the team explains every step clearly, which makes a big difference for day-to-day issues.",
+      },
+    ],
+    caseStudy: {
+      title: "Mini case study",
+      description:
+        "Illustrative before-and-after example for editorial layout only. Actual outcomes depend on property condition, scope, and market context.",
+      beforeCaption: "Before · An ageing exterior and underused outdoor space.",
+      afterCaption: "After · A refreshed facade, roof solar and native planting.",
+      beforeAlt: "Illustrative residence before renovation",
+      afterAlt: "Illustrative residence after renovation",
+    },
+  },
+  sustainability: {
+    headingTop: "Sustainability",
+    headingEmphasis: "for lasting value",
+    intro:
+      "Thoughtful property care connects long-term value with more efficient buildings, durable materials and healthier places to live.",
+    imageAlt: "Energy-conscious residential renovation",
+    imageCaption: "Illustrative architecture · energy-conscious renovation",
+    label: "RESPONSIBLE PROPERTY CARE",
+    closingNote:
+      "A considered approach, tailored to the building—not one-size-fits-all promises.",
+    priorities: [
+      {
+        title: "Energy-conscious operations",
+        text: "Review consumption and identify practical opportunities in heating, lighting and day-to-day building operations.",
+      },
+      {
+        title: "Smarter modernisation",
+        text: "Prioritise durable materials, thoughtful maintenance and upgrades aligned with each property’s condition.",
+      },
+      {
+        title: "Long-term resilience",
+        text: "Plan for green spaces, water-conscious upkeep and lasting comfort for residents and owners.",
+      },
+    ],
+  },
+  faq: {
+    heading: "Frequently Asked Questions",
+    intro:
+      "Common questions about partnership, costs, timelines, geographic coverage, and operational support. Final details are confirmed during enquiry.",
+    items: [
+      {
+        question:
+          "How do I change the administrator or contact person for my property?",
+        answer:
+          "We can update the primary contact, access permissions, and communication preferences after a brief review of the property details and ownership structure.",
+      },
+      {
+        question:
+          "What are the typical costs for property management services?",
+        answer:
+          "Costs depend on the property, scope of services, and portfolio size. We confirm a tailored proposal after reviewing your requirements.",
+      },
+      {
+        question: "How long does the onboarding process usually take?",
+        answer:
+          "The timeline depends on the property and the handover materials. We agree on clear milestones during the initial review.",
+      },
+      {
+        question: "Do you support properties outside your current core markets?",
+        answer:
+          "Share the property location with us and our team will confirm the available local coverage and specialist network.",
+      },
+      {
+        question: "Can I request a custom service proposal for my portfolio?",
+        answer:
+          "Yes. Use the form below to tell us about your property and the service scope you need.",
+      },
+      {
+        question:
+          "How do you handle urgent maintenance or technical issues?",
+        answer:
+          "We coordinate urgent requests with the relevant building specialists and keep the responsible contact informed.",
+      },
+      {
+        question: "Are financial reports and KPIs available digitally?",
+        answer:
+          "Financial summaries and agreed performance indicators are included in the reporting setup for each mandate.",
+      },
+    ],
+  },
+  journal: {
+    headingTop: "Perspectives",
+    headingEmphasis: "from the journal",
+    intro:
+      "Ideas, regulatory updates, and practical perspectives on property management and long-term asset value.",
+    viewAllLabel: "View all articles",
+    readArticleLabel: "Read article",
+    minReadLabel: "5 min read",
+  },
+  contact: {
+    headingTop: "Contact",
+    headingEmphasis: "Get in touch",
+    disclaimer:
+      "Placeholder contact details for illustration only. Actual contact information, business hours, and emergency support channels are confirmed separately.",
+    detailsTitle: "Contact details",
+    phoneLabel: "Phone",
+    phoneValue: "[Phone number]",
+    emailLabel: "Email",
+    emailValue: "hello@example.com",
+    addressLabel: "Address",
+    addressLine1: "[Street address]",
+    addressLine2: "[City / postcode]",
+    hoursLabel: "Business hours",
+    hoursValue: "[Business hours]",
+    mapAlt: "Illustrative service area map",
+    emergencyTitle: "Emergency contact",
+    emergencyDescription:
+      "Dedicated urgent support is available for existing customers. Please use the placeholder emergency number below only for illustration.",
+    emergencyNumberPrefix: "Emergency number:",
+    emergencyNumberValue: "[Emergency number]",
+    form: {
+      title: "Request a proposal",
+      profileLegend: "Profile",
+      profiles: ["Property Owner", "WEG", "Tenant"],
+      propertyTypeLabel: "Property Type",
+      propertyTypePlaceholder: "Select property type",
+      propertyTypes: ["Residential", "Commercial", "Mixed-use"],
+      unitsLabel: "Number of Units",
+      unitsPlaceholder: "Enter number of units",
+      cityLabel: "City",
+      cityPlaceholder: "Enter city",
+      consentText:
+        "I agree to be contacted about the proposal and understand that actual costs and timelines are confirmed during review.",
+      submitLabel: "Submit proposal request",
+      submittedLabel: "Request received",
+      submittedMessage: "Thank you. Our team will be in touch.",
+    },
+  },
+  blog: {
+    eyebrow: "THE ELOVATE JOURNAL",
+    heroTitleTop: "Perspectives on property,",
+    heroTitleEmphasis: "for lasting value.",
+    heroCopy:
+      "Ideas, expertise and considered perspectives on property management, investment and the places we call home.",
+    featuredTag: "FEATURED ARTICLE",
+    readStoryLabel: "Read the story",
+    latestTitle: "Latest perspectives",
+    articlesSingularLabel: "ARTICLE",
+    articlesPluralLabel: "ARTICLES",
+    allArticlesLabel: "All articles",
+    readArticleLabel: "Read article",
+    emptyCategory: "No articles found in this category.",
+    emptyHero: "No articles published yet. Check back soon.",
+    nextLabel: "Next",
+    newsletterHeadingTop: "Fresh perspectives,",
+    newsletterHeadingEmphasis: "straight to your inbox.",
+    newsletterCopy:
+      "A considered take on property. Occasional updates from Elovate.",
+    newsletterPlaceholder: "Your email address",
+    newsletterSubscribe: "Subscribe",
+    newsletterSuccess: "Thank you for subscribing. We'll be in touch soon.",
+    newsletterDisclaimer: "By subscribing you agree to our Privacy Policy.",
+    backToJournal: "← Back to Journal",
+    backToHome: "← Back to Home",
+    byPrefix: "By",
+    minReadSuffix: "5 min read",
+    coverCaption:
+      "A considered management plan brings clarity to maintenance, operations, and long-term value.",
+    ctaTitle: "Thinking about your property’s next chapter?",
+    ctaCopy:
+      "Our team can review your property data and propose an operational plan for management, renovation or transition.",
+    ctaLink: "Talk to our team",
+    shareLabel: "Share this article",
+    moreTitle: "More perspectives",
+    viewAllArticles: "View all articles",
+    loadingJournal: "Loading journal...",
+    loadingArticle: "Loading article...",
+    loadingPage: "Loading page...",
+    pageLabel: "PAGE",
+  },
+  footer: {
+    menuHeading: "Menu",
+    socialHeading: "Social",
+    contactHeading: "Contact",
+    phoneLabel: "Phone",
+    emailLabel: "Email",
+    addressLabel: "Address",
+    hoursLabel: "Business hours",
+    copyrightSuffix: "All rights reserved.",
+  },
+  header: {
+    navAriaLabel: "Main navigation",
+    openNavLabel: "Open navigation",
+    closeNavLabel: "Close navigation",
+    selectedLanguagePrefix: "Selected language:",
+  },
+};
+
+const DE_CONTENT: HomeContentData = {
+  hero: {
+    titlePrefix: "Strategisches Management",
+    titleEmphasis: "für maximale Rendite.",
+    description:
+      "Über klassische Hausverwaltung hinaus schaffen wir nachhaltigen Mehrwert für Ihre Immobilien. Von gezielten Modernisierungen und Energieeffizienz-Maßnahmen bis hin zur strategischen Marktpositionierung sichern wir maximale Erträge und langfristige Wertsteigerung.",
+    primaryCta: "Individuelles Angebot anfordern",
+    secondaryCta: "Unsere Leistungen entdecken",
+    scrollLabel: "Zu den Kennzahlen scrollen",
+  },
+  numbers: {
+    headingTop: "Verlässliche Objekte",
+    headingEmphasis: "für stabile Investments",
+    introParagraph1:
+      "Unsere Immobilien sind nicht nur Quadratmeter, sondern eine Chance, Ihr Kapital gezielt arbeiten zu lassen.",
+    introParagraph2:
+      "Wir wählen sorgfältig die besten Investment- und Verwaltungskonzepte für unsere Kunden aus.",
+    metrics: [
+      {
+        label: "Gesamtrendite",
+        value: "19%",
+        bars: [10, 18, 14, 22, 28, 32, 26, 36, 42, 48],
+      },
+      {
+        label: "Kumulierter Netto-Cashflow",
+        value: "$820,000",
+        bars: [20, 28, 16, 32, 24, 36, 28, 40, 44, 48],
+      },
+      {
+        label: "Durchschnittliche IRR",
+        value: "14%",
+        bars: [16, 24, 12, 20, 30, 22, 36, 40, 44, 48],
+      },
+    ],
+    source: "Quelle: Interne Daten.",
+  },
+  services: {
+    headingTop: "Maximieren Sie den",
+    headingEmphasis: "Wert Ihrer Immobilie",
+    intro:
+      "Wir übernehmen alle Bereiche der Immobilienverwaltung – von der WEG- und Mietverwaltung bis hin zur technischen Betreuung.",
+    imageAlt: "Moderne Wohnarchitektur",
+    ctaLabel: "Beratung vereinbaren",
+    selectorAriaLabel: "Unsere Leistungen",
+    howItWorksTitle: "So funktioniert es",
+    stepLabel: "Schritt",
+    options: [
+      {
+        title: "Ganzheitliche Immobilienverwaltung",
+        description:
+          "Wir kümmern uns um sämtliche Aspekte der Verwaltung – von der WEG- und Sondereigentumsverwaltung bis zum technischen Gebäudemanagement. Mit klaren Prozessen, digitaler Transparenz und unserem starken Netzwerk sichern wir Werterhalt, Effizienz und zufriedene Eigentümer wie Mieter.",
+      },
+      {
+        title: "Immobilienbewertung & strategische Entwicklung",
+        description:
+          "Wir analysieren Zustand, Marktposition und Potenzial jeder Immobilie und entwickeln darauf aufbauend einen praxisnahen Fahrplan zur nachhaltigen Wertsteigerung.",
+      },
+      {
+        title: "Vorausschauende Instandhaltung",
+        description:
+          "Wir behalten den technischen Zustand im Blick, planen Wartungen frühzeitig und koordinieren Maßnahmen rechtzeitig, um Ausfälle zu vermeiden und die Substanz dauerhaft zu schützen.",
+      },
+      {
+        title: "Finanzielle Klarheit & Kontrolle",
+        description:
+          "Transparente Wirtschaftspläne, verlässliches Reporting und laufendes Controlling geben Ihnen volle Übersicht über Kosten, Erträge und fundierte Entscheidungen.",
+      },
+      {
+        title: "Persönlicher Service & Verlässlichkeit",
+        description:
+          "Ein fester Ansprechpartner sorgt für direkte Kommunikation, verfolgt offene Vorgänge konsequent und koordiniert die passende Unterstützung für Eigentümer und Mieter.",
+      },
+    ],
+    steps: [
+      {
+        title: "Analyse",
+        text: "Wir prüfen Objektdaten, Mietverhältnisse und laufende Prozesse, um Risiken, Potenziale und Optimierungsbedarf zu erkennen.",
+      },
+      {
+        title: "Angebot",
+        text: "Sie erhalten ein maßgeschneidertes Leistungskonzept mit klarem Umfang, transparenten Konditionen, KPIs und Umsetzungsplan.",
+      },
+      {
+        title: "Übergabe",
+        text: "Wir übernehmen Unterlagen, Kontakte und Zugänge strukturiert und richten Reporting, Workflows und Kommunikation nahtlos ein.",
+      },
+      {
+        title: "Verwaltung",
+        text: "Sie profitieren von regelmäßigen Updates, Finanzberichten, vorausschauender Problemlösung und Ihrem festen Ansprechpartner.",
+      },
+    ],
+  },
+  properties: {
+    headingTop: "Ausgewählte",
+    headingEmphasis: "Objekte",
+    intro:
+      "Entdecken Sie eine Auswahl an Immobilien mit wichtigen Eckdaten und Investment-Informationen auf einen Blick.",
+    viewAllLabel: "Alle Objekte ansehen",
+    bottomNote: "Ausgewählte Immobilien",
+    bookNowLabel: "Jetzt anfragen",
+    brochureLabel: "Exposé herunterladen",
+    illustrativeBadge: "Beispielobjekt",
+    illustrativeNoteLine1: "Beispielobjekt.",
+    illustrativeNoteLine2: "Keine Investmentdaten hinterlegt.",
+    items: [
+      {
+        name: "Azura Villa",
+        location: "Griechenland / Kykladen / Mykonos",
+        image: "/images/property-azura.jpg",
+        imageCrop: "azura",
+        description:
+          "Mehr als eine Residenz: ein kuratiertes Wohnkonzept mit privatem Concierge, ruhigen Innenhöfen und maßgeschneidertem Interieur.",
+        specs: ["650 m²", "2 Etagen", "8 Zimmer", "2 Bäder"],
+        figures: [
+          ["Invest", "$7,000"],
+          ["IRR", "10%"],
+          ["Rendite", "$11,275"],
+        ],
+      },
+      {
+        name: "Serenity Harbor",
+        location: "Italien / Toskana / Siena",
+        image: "/images/property-azura.jpg",
+        imageCrop: "serenity",
+        description:
+          "Ein ruhiger Rückzugsort inmitten sanfter Hügel mit weitläufigen Gärten, Pool und Panoramablick – ideal für Erholung und Events.",
+        specs: ["550 m²", "3 Etagen", "8 Zimmer", "3 Bäder"],
+        figures: [
+          ["Erwerb", "$9,500"],
+          ["IRR", "12%"],
+          ["Rendite", "$14,500"],
+        ],
+      },
+      {
+        name: "Lisbon Miradouro",
+        location: "Portugal / Lissabon / Alfama",
+        image: "/images/property-lisbon.png",
+        imageCrop: "lisbon",
+        description:
+          "Eine mehrgeschossige Residenz mit Panoramablick über die Stadt, moderner Ausstattung und bester Anbindung an das Kulturviertel.",
+        specs: ["420 m²", "2 Etagen", "6 Zimmer", "2 Bäder"],
+        illustrative: true,
+      },
+    ],
+  },
+  partners: {
+    headingTop: "Partnerschaften",
+    headingEmphasis: "Unsere Partner",
+    description:
+      "Ein starkes Netzwerk aus Spezialisten für Energie, Gebäudetechnik und operativen Immobilienbetrieb. Beispielhafte Partnerlogos.",
+    carouselAriaLabel: "Beispielhafte Partnerlogos",
+  },
+  testimonials: {
+    headingTop: "Referenzen",
+    headingEmphasis: "Kundenstimmen",
+    disclaimer:
+      "Beispielhafte Kundenstimmen zur Illustration. Konkrete Referenzen, Ergebnisse und Objektdaten bestätigen wir im persönlichen Gespräch.",
+    items: [
+      {
+        name: "Anna Peters",
+        role: "Eigentümerin · Mehrfamilienhaus",
+        image: "/images/portrait-anna.png",
+        quote:
+          "Die Übernahme war klar strukturiert, das Reporting ist leicht verständlich und wir hatten vom ersten Tag an volle Transparenz im Betrieb.",
+      },
+      {
+        name: "Marcus Klein",
+        role: "WEG-Beirat · Wohn- und Geschäftshaus",
+        image: "/images/portrait-marcus.png",
+        quote:
+          "Das Team hat uns geholfen, Instandhaltungsplanung, Kommunikation und Budgetierung sinnvoll für unsere Eigentümergemeinschaft aufzustellen.",
+      },
+      {
+        name: "Sofia Lopez",
+        role: "Mieterin · Wohnungsbestand",
+        image: "/images/portrait-sofia.png",
+        quote:
+          "Die Reaktionszeiten sind schnell und jeder Schritt wird verständlich erklärt – das macht im Alltag einen großen Unterschied.",
+      },
+    ],
+    caseStudy: {
+      title: "Mini-Fallstudie",
+      description:
+        "Beispielhafte Vorher-Nachher-Darstellung zu Illustrationszwecken. Tatsächliche Ergebnisse hängen von Objektzustand, Umfang und Marktlage ab.",
+      beforeCaption:
+        "Vorher · In die Jahre gekommene Fassade und ungenutzter Außenbereich.",
+      afterCaption:
+        "Nachher · Aufgewertete Fassade, Solardach und standortgerechte Begrünung.",
+      beforeAlt: "Beispielimmobilie vor der Sanierung",
+      afterAlt: "Beispielimmobilie nach der Sanierung",
+    },
+  },
+  sustainability: {
+    headingTop: "Nachhaltigkeit",
+    headingEmphasis: "für bleibenden Wert",
+    intro:
+      "Vorausschauende Objektbetreuung verbindet langfristige Wertstabilität mit energieeffizienten Gebäuden, langlebigen Materialien und gesunden Lebensräumen.",
+    imageAlt: "Energiebewusste Wohnhaus-Sanierung",
+    imageCaption: "Beispielarchitektur · energiebewusste Sanierung",
+    label: "VERANTWORTUNGSVOLLE BETREUUNG",
+    closingNote:
+      "Ein durchdachter Ansatz, individuell auf das Gebäude abgestimmt – keine Standardversprechen.",
+    priorities: [
+      {
+        title: "Energiebewusster Betrieb",
+        text: "Verbrauchswerte analysieren und praktische Einsparpotenziale bei Heizung, Beleuchtung und im laufenden Gebäudebetrieb nutzen.",
+      },
+      {
+        title: "Gezielte Modernisierung",
+        text: "Langlebige Materialien, planvolle Instandhaltung und sinnvolle Upgrades passend zum Zustand jeder Immobilie priorisieren.",
+      },
+      {
+        title: "Langfristige Resilienz",
+        text: "Grünflächen, wassersparende Pflege und dauerhaften Wohnkomfort für Eigentümer und Bewohner vorausschauend sichern.",
+      },
+    ],
+  },
+  faq: {
+    heading: "Häufig gestellte Fragen",
+    intro:
+      "Antworten auf häufige Fragen zu Zusammenarbeit, Kosten, Zeitplänen, regionaler Abdeckung und Betreuung. Details klären wir individuell im Erstgespräch.",
+    items: [
+      {
+        question:
+          "Wie kann ich den Verwalter oder Ansprechpartner für meine Immobilie wechseln?",
+        answer:
+          "Nach einer kurzen Prüfung der Objektunterlagen und Eigentümerstruktur übernehmen wir den Wechsel inklusive Vollmachten, Kommunikation und Datenübergabe strukturiert.",
+      },
+      {
+        question:
+          "Welche Kosten fallen typischerweise für die Immobilienverwaltung an?",
+        answer:
+          "Die Vergütung richtet sich nach Objekttyp, Leistungsumfang und Portfoliogröße. Nach Prüfung Ihrer Anforderungen erhalten Sie ein transparentes Angebot.",
+      },
+      {
+        question: "Wie lange dauert der Onboarding-Prozess in der Regel?",
+        answer:
+          "Die Dauer hängt vom Objektumfang und den vorhandenen Übergabeunterlagen ab. Im Erstgespräch legen wir gemeinsam verbindliche Meilensteine fest.",
+      },
+      {
+        question:
+          "Betreuen Sie auch Objekte außerhalb Ihrer aktuellen Kernregionen?",
+        answer:
+          "Teilen Sie uns gerne den Standort Ihrer Immobilie mit – wir prüfen umgehend die verfügbare Abdeckung sowie unser lokales Partnernetzwerk.",
+      },
+      {
+        question:
+          "Kann ich ein individuelles Leistungspaket für mein Portfolio anfragen?",
+        answer:
+          "Ja. Nutzen Sie einfach das Anfrageformular unten und beschreiben Sie kurz Ihr Objekt sowie den gewünschten Betreuungsumfang.",
+      },
+      {
+        question:
+          "Wie gehen Sie mit dringenden Reparaturen oder technischen Notfällen um?",
+        answer:
+          "Dringende Meldungen koordinieren wir direkt mit qualifizierten Fachbetrieben und halten den zuständigen Ansprechpartner laufend auf dem Stand.",
+      },
+      {
+        question: "Stehen Finanzberichte und Kennzahlen digital zur Verfügung?",
+        answer:
+          "Ja, digitale Auswertungen, Finanzübersichten und vereinbarte KPIs sind fester Bestandteil jedes Verwaltungsmandats.",
+      },
+    ],
+  },
+  journal: {
+    headingTop: "Perspektiven",
+    headingEmphasis: "aus dem Journal",
+    intro:
+      "Analysen, rechtliche Entwicklungen und praxisnahe Einblicke rund um Immobilienverwaltung und nachhaltige Wertentwicklung.",
+    viewAllLabel: "Alle Beiträge ansehen",
+    readArticleLabel: "Beitrag lesen",
+    minReadLabel: "5 Min. Lesezeit",
+  },
+  contact: {
+    headingTop: "Kontakt",
+    headingEmphasis: "Sprechen Sie mit uns",
+    disclaimer:
+      "Beispielhafte Kontaktdaten zur Darstellung. Verbindliche Kontaktdaten, Geschäftszeiten und Notfallnummern werden individuell bestätigt.",
+    detailsTitle: "Kontaktdaten",
+    phoneLabel: "Telefon",
+    phoneValue: "[Telefonnummer]",
+    emailLabel: "E-Mail",
+    emailValue: "hello@example.com",
+    addressLabel: "Adresse",
+    addressLine1: "[Straße & Hausnummer]",
+    addressLine2: "[PLZ / Stadt]",
+    hoursLabel: "Geschäftszeiten",
+    hoursValue: "[Geschäftszeiten]",
+    mapAlt: "Beispielhafte Karte des Betreuungsgebiets",
+    emergencyTitle: "Notfallkontakt",
+    emergencyDescription:
+      "Für bestehende Mandate steht eine dringende Erreichbarkeit bei technischen Notfällen bereit. Die folgende Nummer dient nur als Platzhalter.",
+    emergencyNumberPrefix: "Notfallnummer:",
+    emergencyNumberValue: "[Notfallnummer]",
+    form: {
+      title: "Angebot anfordern",
+      profileLegend: "Profil",
+      profiles: ["Eigentümer", "WEG", "Mieter"],
+      propertyTypeLabel: "Immobilienart",
+      propertyTypePlaceholder: "Immobilienart auswählen",
+      propertyTypes: ["Wohnimmobilie", "Gewerbeimmobilie", "Mischnutzung"],
+      unitsLabel: "Anzahl der Einheiten",
+      unitsPlaceholder: "Anzahl eingeben",
+      cityLabel: "Stadt",
+      cityPlaceholder: "Stadt eingeben",
+      consentText:
+        "Ich bin damit einverstanden, zur Angebotserstellung kontaktiert zu werden, und verstehe, dass finale Konditionen und Fristen im Gespräch bestätigt werden.",
+      submitLabel: "Anfrage absenden",
+      submittedLabel: "Anfrage erhalten",
+      submittedMessage: "Vielen Dank. Unser Team meldet sich zeitnah bei Ihnen.",
+    },
+  },
+  blog: {
+    eyebrow: "DAS ELOVATE JOURNAL",
+    heroTitleTop: "Perspektiven auf Immobilien,",
+    heroTitleEmphasis: "für bleibenden Wert.",
+    heroCopy:
+      "Ideen, Fachwissen und fundierte Perspektiven zu Immobilienverwaltung, Investment und den Orten, die wir Zuhause nennen.",
+    featuredTag: "TITELBEITRAG",
+    readStoryLabel: "Beitrag lesen",
+    latestTitle: "Aktuelle Perspektiven",
+    articlesSingularLabel: "BEITRAG",
+    articlesPluralLabel: "BEITRÄGE",
+    allArticlesLabel: "Alle Beiträge",
+    readArticleLabel: "Beitrag lesen",
+    emptyCategory: "Keine Beiträge in dieser Kategorie gefunden.",
+    emptyHero: "Derzeit sind noch keine Beiträge veröffentlicht.",
+    nextLabel: "Weiter",
+    newsletterHeadingTop: "Neue Perspektiven,",
+    newsletterHeadingEmphasis: "direkt in Ihr Postfach.",
+    newsletterCopy:
+      "Fundierte Einblicke in den Immobilienmarkt. Gelegentliche Updates von Elovate.",
+    newsletterPlaceholder: "Ihre E-Mail-Adresse",
+    newsletterSubscribe: "Abonnieren",
+    newsletterSuccess: "Vielen Dank für Ihre Anmeldung. Wir melden uns bald.",
+    newsletterDisclaimer:
+      "Mit der Anmeldung stimmen Sie unserer Datenschutzerklärung zu.",
+    backToJournal: "← Zurück zum Journal",
+    backToHome: "← Zurück zur Startseite",
+    byPrefix: "Von",
+    minReadSuffix: "5 Min. Lesezeit",
+    coverCaption:
+      "Ein durchdachtes Verwaltungskonzept schafft Klarheit für Instandhaltung, Betrieb und langfristige Wertentwicklung.",
+    ctaTitle: "Planen Sie das nächste Kapitel Ihrer Immobilie?",
+    ctaCopy:
+      "Unser Team prüft gerne Ihre Objektdaten und erstellt einen strukturierten Plan für Verwaltung, Sanierung oder Übergabe.",
+    ctaLink: "Mit unserem Team sprechen",
+    shareLabel: "Beitrag teilen",
+    moreTitle: "Weitere Perspektiven",
+    viewAllArticles: "Alle Beiträge ansehen",
+    loadingJournal: "Journal wird geladen...",
+    loadingArticle: "Beitrag wird geladen...",
+    loadingPage: "Seite wird geladen...",
+    pageLabel: "SEITE",
+  },
+  footer: {
+    menuHeading: "Menü",
+    socialHeading: "Social",
+    contactHeading: "Kontakt",
+    phoneLabel: "Telefon",
+    emailLabel: "E-Mail",
+    addressLabel: "Adresse",
+    hoursLabel: "Geschäftszeiten",
+    copyrightSuffix: "Alle Rechte vorbehalten.",
+  },
+  header: {
+    navAriaLabel: "Hauptnavigation",
+    openNavLabel: "Navigation öffnen",
+    closeNavLabel: "Navigation schließen",
+    selectedLanguagePrefix: "Ausgewählte Sprache:",
+  },
+};
+
+export function getDefaultHomeContent(locale: Locale): HomeContentData {
+  return locale === "de" ? DE_CONTENT : EN_CONTENT;
+}

@@ -2,36 +2,40 @@ import { gql } from "@apollo/client";
 import { cacheLife } from "next/cache";
 import { cache } from "react";
 import { client } from "./apollo-client";
+import {
+  DEFAULT_LOCALE,
+  getDefaultHomeContent,
+  normalizeLocale,
+  type HomeContentData,
+  type Locale,
+} from "./i18n";
 import { type Post } from "./posts";
 import {
-  DEFAULT_FOOTER_MENU_LINKS,
-  DEFAULT_HEADER_LINKS,
-  DEFAULT_LEGAL_LINKS,
   DEFAULT_SITE_DESCRIPTION,
   DEFAULT_SITE_TITLE,
   DEFAULT_SOCIAL_LINKS,
+  getDefaultFooterMenuLinks,
+  getDefaultHeaderLinks,
+  getDefaultLegalLinks,
+  getDefaultSiteData,
+  type HomeWordPressData,
   type NavLinkItem,
   type WordPressPage,
   type WordPressSiteData,
 } from "./wordpress-types";
 
-export type { NavLinkItem, WordPressPage, WordPressSiteData };
+export type { HomeWordPressData, NavLinkItem, WordPressPage, WordPressSiteData };
 export {
-  DEFAULT_FOOTER_MENU_LINKS,
-  DEFAULT_HEADER_LINKS,
-  DEFAULT_LEGAL_LINKS,
   DEFAULT_SITE_DESCRIPTION,
   DEFAULT_SITE_TITLE,
   DEFAULT_SOCIAL_LINKS,
+  getDefaultFooterMenuLinks,
+  getDefaultHeaderLinks,
+  getDefaultLegalLinks,
+  getDefaultSiteData,
 };
 
 export const WP_BASE_URL = "http://elovate-immobilien.local";
-
-export type HomeWordPressData = {
-  site: WordPressSiteData;
-  latestPosts: Post[];
-  pages: WordPressPage[];
-};
 
 type WpGraphqlMenu = {
   id: string;
@@ -51,6 +55,16 @@ type WpGraphqlMenu = {
   } | null;
 };
 
+type WpGraphqlPostNode = Post & {
+  databaseId?: number;
+  uri?: string | null;
+  categories?: { nodes?: Array<{ name: string; slug: string }> } | null;
+};
+
+type WpGraphqlPageNode = WordPressPage & {
+  databaseId?: number;
+};
+
 type WpHomeQueryResult = {
   generalSettings?: {
     title?: string | null;
@@ -64,14 +78,10 @@ type WpHomeQueryResult = {
     nodes: WpGraphqlMenu[];
   } | null;
   pages?: {
-    nodes: WordPressPage[];
+    nodes: WpGraphqlPageNode[];
   } | null;
   posts?: {
-    nodes: Array<
-      Post & {
-        categories?: { nodes?: Array<{ name: string; slug: string }> } | null;
-      }
-    >;
+    nodes: WpGraphqlPostNode[];
   } | null;
 };
 
@@ -84,6 +94,39 @@ type WpRestRoot = {
   site_icon?: number;
   site_icon_url?: string;
 };
+
+type WpRestItem = {
+  id: number;
+  slug: string;
+  link?: string;
+  title?: { rendered?: string };
+  content?: { rendered?: string };
+  excerpt?: { rendered?: string };
+  date?: string;
+  lang?: string;
+  translations?: Record<string, number | { id?: number; slug?: string }>;
+  acf?: Record<string, unknown> | unknown[];
+  _embedded?: {
+    author?: Array<{ name?: string }>;
+    "wp:featuredmedia"?: Array<{ source_url?: string; alt_text?: string }>;
+    "wp:term"?: Array<Array<{ name?: string; slug?: string; taxonomy?: string }>>;
+  };
+};
+
+function decodeBasicEntities(input: string): string {
+  return input
+    .replace(/&#8217;/g, "’")
+    .replace(/&#8216;/g, "‘")
+    .replace(/&#8220;/g, "“")
+    .replace(/&#8221;/g, "”")
+    .replace(/&#8211;/g, "–")
+    .replace(/&#8212;/g, "—")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
 
 function normalizeWpHref(rawUrl: string | null | undefined, wpUrl: string): string {
   if (!rawUrl) return "/";
@@ -100,7 +143,8 @@ function normalizeWpHref(rawUrl: string | null | undefined, wpUrl: string): stri
   for (const base of baseCandidates) {
     const cleanBase = base.replace(/\/+$/, "");
     if (trimmed.startsWith(cleanBase)) {
-      const rest = trimmed.slice(cleanBase.length) || "/";
+      let rest = trimmed.slice(cleanBase.length) || "/";
+      rest = rest.replace(/^\/(en|de)(?=\/|$)/, "") || "/";
       if (rest.startsWith("/#") || rest === "/" || rest.startsWith("/posts")) {
         return rest;
       }
@@ -112,6 +156,19 @@ function normalizeWpHref(rawUrl: string | null | undefined, wpUrl: string): stri
   }
 
   return trimmed;
+}
+
+function detectLocaleFromUri(uriOrLink?: string | null, slug?: string): Locale | null {
+  if (uriOrLink) {
+    if (/\/de(\/|$)/i.test(uriOrLink)) return "de";
+    if (/\/en(\/|$)/i.test(uriOrLink)) return "en";
+  }
+  if (slug) {
+    const lower = slug.toLowerCase();
+    if (lower.endsWith("-de") || lower === "startseite") return "de";
+    if (lower.endsWith("-en")) return "en";
+  }
+  return null;
 }
 
 function mapMenuItems(
@@ -137,19 +194,41 @@ function mapMenuItems(
   });
 }
 
-function findMenuByKeywords(
+function findMenuByLocaleAndKeywords(
   menus: WpGraphqlMenu[],
+  locale: Locale,
   keywords: string[],
 ): WpGraphqlMenu | undefined {
-  return menus.find((menu) => {
-    const haystack = [
-      menu.slug,
-      menu.name,
-      ...(menu.locations ?? []),
-    ]
+  const localeMatches = menus.filter((menu) => {
+    const haystack = [menu.slug, menu.name, ...(menu.locations ?? [])]
       .join(" ")
       .toLowerCase();
-    return keywords.some((kw) => haystack.includes(kw));
+    const hasLangMarker =
+      haystack.includes(`-${locale}`) ||
+      haystack.includes(`___${locale}`) ||
+      haystack.includes(`_${locale}`) ||
+      new RegExp(`\\b${locale}\\b`).test(haystack);
+    return hasLangMarker && keywords.some((kw) => haystack.includes(kw));
+  });
+
+  if (localeMatches.length > 0) {
+    return localeMatches[0];
+  }
+
+  // Only fall back to non-suffixed generic menu for English or when no other language suffix is present
+  return menus.find((menu) => {
+    const haystack = [menu.slug, menu.name, ...(menu.locations ?? [])]
+      .join(" ")
+      .toLowerCase();
+    const hasOtherLang =
+      locale === "en"
+        ? haystack.includes("-de") ||
+          haystack.includes("___de") ||
+          /\bde\b/.test(haystack)
+        : haystack.includes("-en") ||
+          haystack.includes("___en") ||
+          /\ben\b/.test(haystack);
+    return !hasOtherLang && keywords.some((kw) => haystack.includes(kw));
   });
 }
 
@@ -157,25 +236,46 @@ function buildLegalLinks(
   menus: WpGraphqlMenu[],
   pages: WordPressPage[],
   wpUrl: string,
+  locale: Locale,
 ): NavLinkItem[] {
-  const legalMenu = findMenuByKeywords(menus, ["legal", "footer-bottom", "policy"]);
+  const legalMenu = findMenuByLocaleAndKeywords(menus, locale, [
+    "legal",
+    "footer-bottom",
+    "policy",
+  ]);
   const mappedMenu = mapMenuItems(legalMenu, wpUrl, pages);
   if (mappedMenu.length > 0) {
     return mappedMenu;
   }
 
-  const slugMap: Array<{ label: string; slugs: string[] }> = [
-    { label: "Terms & Conditions", slugs: ["terms-and-conditions", "terms", "agb"] },
-    { label: "Privacy Policy", slugs: ["privacy-policy", "privacy", "datenschutz"] },
-    {
-      label: "Cookie Policy / Cookie Settings",
-      slugs: ["cookie-policy", "cookies", "cookie-settings"],
-    },
-    { label: "Imprint", slugs: ["imprint", "impressum"] },
-  ];
+  const slugMap: Array<{ label: string; slugs: string[] }> =
+    locale === "de"
+      ? [
+          { label: "AGB", slugs: ["agb", "terms-and-conditions-de", "terms-de", "terms"] },
+          { label: "Datenschutz", slugs: ["datenschutz", "privacy-policy-de", "privacy-de", "privacy-policy"] },
+          {
+            label: "Cookie-Richtlinie / Einstellungen",
+            slugs: ["cookie-richtlinie", "cookie-policy-de", "cookie-policy", "cookies"],
+          },
+          { label: "Impressum", slugs: ["impressum", "imprint-de", "imprint"] },
+        ]
+      : [
+          { label: "Terms & Conditions", slugs: ["terms-and-conditions", "terms", "agb"] },
+          { label: "Privacy Policy", slugs: ["privacy-policy", "privacy", "datenschutz"] },
+          {
+            label: "Cookie Policy / Cookie Settings",
+            slugs: ["cookie-policy", "cookies", "cookie-settings"],
+          },
+          { label: "Imprint", slugs: ["imprint", "impressum"] },
+        ];
 
   return slugMap.map(({ label, slugs }) => {
-    const matchedPage = pages.find((p) => slugs.includes(p.slug.toLowerCase()));
+    const matchedPage =
+      pages.find(
+        (p) =>
+          slugs.includes(p.slug.toLowerCase()) &&
+          (!p.lang || p.lang === locale),
+      ) ?? pages.find((p) => slugs.includes(p.slug.toLowerCase()));
     return {
       label,
       href: matchedPage ? `/pages/${matchedPage.slug}` : "/#contact",
@@ -183,14 +283,14 @@ function buildLegalLinks(
   });
 }
 
-async function fetchWpRestRoot(): Promise<WpRestRoot | null> {
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 2500): Promise<T | null> {
   try {
-    const res = await fetch(`${WP_BASE_URL}/wp-json`, {
+    const res = await fetch(url, {
       cache: "no-store",
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return null;
-    return (await res.json()) as WpRestRoot;
+    return (await res.json()) as T;
   } catch {
     return null;
   }
@@ -218,19 +318,454 @@ async function fetchMediaUrlByDatabaseId(id: number): Promise<string | null> {
   }
 }
 
-function getDefaultSiteData(): WordPressSiteData {
-  return {
-    title: DEFAULT_SITE_TITLE,
-    description: "",
-    url: WP_BASE_URL,
-    language: "en",
-    siteIconUrl: null,
-    siteLogoUrl: null,
-    headerLinks: DEFAULT_HEADER_LINKS,
-    footerMenuLinks: DEFAULT_FOOTER_MENU_LINKS,
-    socialLinks: DEFAULT_SOCIAL_LINKS,
-    legalLinks: DEFAULT_LEGAL_LINKS,
-  };
+function readAcfString(
+  acf: Record<string, unknown>,
+  key: string,
+  locale: Locale,
+): string | undefined {
+  const candidates = [acf[`${key}_${locale}`], acf[key]];
+  for (const val of candidates) {
+    if (typeof val === "string" && val.trim().length > 0) {
+      return val.trim();
+    }
+    if (typeof val === "number") {
+      return String(val);
+    }
+  }
+  return undefined;
+}
+
+function readAcfImageUrl(
+  acf: Record<string, unknown>,
+  key: string,
+  locale: Locale,
+): string | undefined {
+  const candidates = [acf[`${key}_${locale}`], acf[key]];
+  for (const val of candidates) {
+    if (typeof val === "string" && val.trim().length > 0) {
+      return val.trim();
+    }
+    if (val && typeof val === "object" && "url" in val) {
+      const url = (val as { url?: unknown }).url;
+      if (typeof url === "string" && url.trim().length > 0) {
+        return url.trim();
+      }
+    }
+  }
+  return undefined;
+}
+
+function mergeAcfIntoHomeContent(
+  acf: Record<string, unknown> | null,
+  locale: Locale,
+): HomeContentData {
+  const base = getDefaultHomeContent(locale);
+  if (!acf || Object.keys(acf).length === 0) {
+    return base;
+  }
+
+  const str = (key: string, fallback: string) =>
+    readAcfString(acf, key, locale) ?? fallback;
+
+  const content: HomeContentData = structuredClone(base);
+
+  // Hero
+  content.hero.titlePrefix = str("hero_title_prefix", content.hero.titlePrefix);
+  content.hero.titleEmphasis = str("hero_title_emphasis", content.hero.titleEmphasis);
+  content.hero.description = str("hero_description", content.hero.description);
+  content.hero.primaryCta = str("hero_primary_cta", content.hero.primaryCta);
+  content.hero.secondaryCta = str("hero_secondary_cta", content.hero.secondaryCta);
+
+  // Numbers
+  content.numbers.headingTop = str("numbers_heading_top", content.numbers.headingTop);
+  content.numbers.headingEmphasis = str(
+    "numbers_heading_emphasis",
+    content.numbers.headingEmphasis,
+  );
+  content.numbers.introParagraph1 = str(
+    "numbers_intro_1",
+    content.numbers.introParagraph1,
+  );
+  content.numbers.introParagraph2 = str(
+    "numbers_intro_2",
+    content.numbers.introParagraph2,
+  );
+  content.numbers.source = str("numbers_source", content.numbers.source);
+  content.numbers.metrics = content.numbers.metrics.map((m, idx) => ({
+    ...m,
+    label: str(`metric_${idx + 1}_label`, m.label),
+    value: str(`metric_${idx + 1}_value`, m.value),
+  }));
+
+  // Services & Steps
+  content.services.headingTop = str("services_heading_top", content.services.headingTop);
+  content.services.headingEmphasis = str(
+    "services_heading_emphasis",
+    content.services.headingEmphasis,
+  );
+  content.services.intro = str("services_intro", content.services.intro);
+  content.services.ctaLabel = str("services_cta_label", content.services.ctaLabel);
+  content.services.howItWorksTitle = str(
+    "how_it_works_title",
+    content.services.howItWorksTitle,
+  );
+  content.services.options = content.services.options.map((opt, idx) => ({
+    title: str(`service_${idx + 1}_title`, opt.title),
+    description: str(`service_${idx + 1}_description`, opt.description),
+  }));
+  content.services.steps = content.services.steps.map((step, idx) => ({
+    title: str(`step_${idx + 1}_title`, step.title),
+    text: str(`step_${idx + 1}_text`, step.text),
+  }));
+
+  // Properties
+  content.properties.headingTop = str(
+    "properties_heading_top",
+    content.properties.headingTop,
+  );
+  content.properties.headingEmphasis = str(
+    "properties_heading_emphasis",
+    content.properties.headingEmphasis,
+  );
+  content.properties.intro = str("properties_intro", content.properties.intro);
+  content.properties.viewAllLabel = str(
+    "properties_view_all_label",
+    content.properties.viewAllLabel,
+  );
+  content.properties.bottomNote = str(
+    "properties_bottom_note",
+    content.properties.bottomNote,
+  );
+  content.properties.items = content.properties.items.map((prop, idx) => {
+    const n = idx + 1;
+    const customImg = readAcfImageUrl(acf, `property_${n}_image`, locale);
+    const customSpecsRaw = readAcfString(acf, `property_${n}_specs`, locale);
+    const customSpecs = customSpecsRaw
+      ? customSpecsRaw
+          .split("|")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : null;
+
+    const updatedFigures = prop.figures
+      ? ([
+          [
+            str(`property_${n}_invest_label`, prop.figures[0][0]),
+            str(`property_${n}_invest_value`, prop.figures[0][1]),
+          ],
+          [
+            prop.figures[1][0],
+            str(`property_${n}_irr`, prop.figures[1][1]),
+          ],
+          [
+            str(`property_${n}_return_label`, prop.figures[2][0]),
+            str(`property_${n}_return_value`, prop.figures[2][1]),
+          ],
+        ] as Array<[string, string]>)
+      : undefined;
+
+    return {
+      ...prop,
+      name: str(`property_${n}_name`, prop.name),
+      location: str(`property_${n}_location`, prop.location),
+      description: str(`property_${n}_description`, prop.description),
+      image: customImg || prop.image,
+      imageCrop: customImg ? undefined : prop.imageCrop,
+      specs:
+        customSpecs && customSpecs.length >= 4
+          ? customSpecs.slice(0, 4)
+          : prop.specs,
+      figures: updatedFigures,
+    };
+  });
+
+  // Partners
+  content.partners.headingTop = str("partners_heading_top", content.partners.headingTop);
+  content.partners.headingEmphasis = str(
+    "partners_heading_emphasis",
+    content.partners.headingEmphasis,
+  );
+  content.partners.description = str(
+    "partners_description",
+    content.partners.description,
+  );
+
+  // Testimonials & Case study
+  content.testimonials.headingTop = str(
+    "testimonials_heading_top",
+    content.testimonials.headingTop,
+  );
+  content.testimonials.headingEmphasis = str(
+    "testimonials_heading_emphasis",
+    content.testimonials.headingEmphasis,
+  );
+  content.testimonials.disclaimer = str(
+    "testimonials_disclaimer",
+    content.testimonials.disclaimer,
+  );
+  content.testimonials.items = content.testimonials.items.map((item, idx) => ({
+    ...item,
+    name: str(`testimonial_${idx + 1}_name`, item.name),
+    role: str(`testimonial_${idx + 1}_role`, item.role),
+    quote: str(`testimonial_${idx + 1}_quote`, item.quote),
+    image: readAcfImageUrl(acf, `testimonial_${idx + 1}_image`, locale) || item.image,
+  }));
+  content.testimonials.caseStudy.title = str(
+    "case_study_title",
+    content.testimonials.caseStudy.title,
+  );
+  content.testimonials.caseStudy.description = str(
+    "case_study_description",
+    content.testimonials.caseStudy.description,
+  );
+  content.testimonials.caseStudy.beforeCaption = str(
+    "case_study_before_caption",
+    content.testimonials.caseStudy.beforeCaption,
+  );
+  content.testimonials.caseStudy.afterCaption = str(
+    "case_study_after_caption",
+    content.testimonials.caseStudy.afterCaption,
+  );
+
+  // Sustainability
+  content.sustainability.headingTop = str(
+    "sustainability_heading_top",
+    content.sustainability.headingTop,
+  );
+  content.sustainability.headingEmphasis = str(
+    "sustainability_heading_emphasis",
+    content.sustainability.headingEmphasis,
+  );
+  content.sustainability.intro = str(
+    "sustainability_intro",
+    content.sustainability.intro,
+  );
+  content.sustainability.label = str(
+    "sustainability_label",
+    content.sustainability.label,
+  );
+  content.sustainability.imageCaption = str(
+    "sustainability_image_caption",
+    content.sustainability.imageCaption,
+  );
+  content.sustainability.closingNote = str(
+    "sustainability_closing_note",
+    content.sustainability.closingNote,
+  );
+  content.sustainability.priorities = content.sustainability.priorities.map(
+    (p, idx) => ({
+      title: str(`priority_${idx + 1}_title`, p.title),
+      text: str(`priority_${idx + 1}_text`, p.text),
+    }),
+  );
+
+  // FAQ
+  content.faq.heading = str("faq_heading", content.faq.heading);
+  content.faq.intro = str("faq_intro", content.faq.intro);
+  content.faq.items = content.faq.items.map((item, idx) => ({
+    question: str(`faq_${idx + 1}_question`, item.question),
+    answer: str(`faq_${idx + 1}_answer`, item.answer),
+  }));
+
+  // Journal section
+  content.journal.headingTop = str("journal_heading_top", content.journal.headingTop);
+  content.journal.headingEmphasis = str(
+    "journal_heading_emphasis",
+    content.journal.headingEmphasis,
+  );
+  content.journal.intro = str("journal_intro", content.journal.intro);
+  content.journal.viewAllLabel = str(
+    "journal_view_all_label",
+    content.journal.viewAllLabel,
+  );
+
+  // Contact
+  content.contact.headingTop = str("contact_heading_top", content.contact.headingTop);
+  content.contact.headingEmphasis = str(
+    "contact_heading_emphasis",
+    content.contact.headingEmphasis,
+  );
+  content.contact.disclaimer = str("contact_disclaimer", content.contact.disclaimer);
+  content.contact.detailsTitle = str(
+    "contact_details_title",
+    content.contact.detailsTitle,
+  );
+  content.contact.phoneValue = str("contact_phone", content.contact.phoneValue);
+  content.contact.emailValue = str("contact_email", content.contact.emailValue);
+  content.contact.addressLine1 = str(
+    "contact_address_line1",
+    content.contact.addressLine1,
+  );
+  content.contact.addressLine2 = str(
+    "contact_address_line2",
+    content.contact.addressLine2,
+  );
+  content.contact.hoursValue = str("contact_hours", content.contact.hoursValue);
+  content.contact.emergencyTitle = str(
+    "contact_emergency_title",
+    content.contact.emergencyTitle,
+  );
+  content.contact.emergencyDescription = str(
+    "contact_emergency_description",
+    content.contact.emergencyDescription,
+  );
+  content.contact.emergencyNumberValue = str(
+    "contact_emergency_number",
+    content.contact.emergencyNumberValue,
+  );
+  content.contact.form.title = str("contact_form_title", content.contact.form.title);
+  content.contact.form.submitLabel = str(
+    "contact_form_submit",
+    content.contact.form.submitLabel,
+  );
+
+  // Blog hero overrides
+  content.blog.eyebrow = str("blog_eyebrow", content.blog.eyebrow);
+  content.blog.heroTitleTop = str("blog_hero_title_top", content.blog.heroTitleTop);
+  content.blog.heroTitleEmphasis = str(
+    "blog_hero_title_emphasis",
+    content.blog.heroTitleEmphasis,
+  );
+  content.blog.heroCopy = str("blog_hero_copy", content.blog.heroCopy);
+
+  return content;
+}
+
+function pickHomePageAcf(
+  restPages: WpRestItem[],
+  locale: Locale,
+): Record<string, unknown> | null {
+  const candidates = restPages.filter(
+    (p) => p.acf && !Array.isArray(p.acf) && Object.keys(p.acf).length > 0,
+  );
+  if (candidates.length === 0) return null;
+
+  const isGermanSlug = (s: string) =>
+    ["home-de", "startseite", "inicio-de"].includes(s.toLowerCase());
+  const isEnglishSlug = (s: string) =>
+    ["home", "home-en", "front-page"].includes(s.toLowerCase());
+
+  if (locale === "de") {
+    const exactDe =
+      candidates.find((p) => p.lang?.toLowerCase().startsWith("de")) ??
+      candidates.find((p) => isGermanSlug(p.slug)) ??
+      candidates.find((p) => p.link && /\/de(\/|$)/i.test(p.link));
+    if (exactDe) return exactDe.acf as Record<string, unknown>;
+  } else {
+    const exactEn =
+      candidates.find(
+        (p) =>
+          p.lang?.toLowerCase().startsWith("en") &&
+          isEnglishSlug(p.slug),
+      ) ??
+      candidates.find((p) => isEnglishSlug(p.slug)) ??
+      candidates.find((p) => p.lang?.toLowerCase().startsWith("en"));
+    if (exactEn) return exactEn.acf as Record<string, unknown>;
+  }
+
+  // Fallback to single bilingual home page using _en / _de suffixed ACF keys
+  const sharedHome =
+    candidates.find((p) => isEnglishSlug(p.slug)) ?? candidates[0];
+  return sharedHome ? (sharedHome.acf as Record<string, unknown>) : null;
+}
+
+function mapTranslationsMap(
+  rawTranslations: WpRestItem["translations"],
+  allItemsById: Map<number, { slug: string }>,
+): Partial<Record<Locale, string>> | undefined {
+  if (!rawTranslations || typeof rawTranslations !== "object") return undefined;
+  const out: Partial<Record<Locale, string>> = {};
+  for (const [key, val] of Object.entries(rawTranslations)) {
+    const loc = normalizeLocale(key);
+    if (typeof val === "number") {
+      const target = allItemsById.get(val);
+      if (target?.slug) out[loc] = target.slug;
+    } else if (val && typeof val === "object" && val.slug) {
+      out[loc] = val.slug;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function enrichPostsWithRestAndFilter(
+  graphqlPosts: WpGraphqlPostNode[],
+  restPosts: WpRestItem[],
+  locale: Locale,
+): Post[] {
+  const restById = new Map<number, WpRestItem>();
+  const restBySlug = new Map<string, WpRestItem>();
+  for (const rp of restPosts) {
+    restById.set(rp.id, rp);
+    restBySlug.set(rp.slug, rp);
+  }
+
+  const enriched: Post[] =
+    graphqlPosts.length > 0
+      ? graphqlPosts.map((p) => {
+          const restMatch =
+            (p.databaseId ? restById.get(p.databaseId) : undefined) ??
+            restBySlug.get(p.slug);
+          const cats = p.categories?.nodes ?? [];
+          const preferredCategory =
+            cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
+          const detectedLang =
+            restMatch?.lang?.toLowerCase() ??
+            detectLocaleFromUri(restMatch?.link ?? p.uri, p.slug) ??
+            undefined;
+
+          return {
+            ...p,
+            category: preferredCategory?.name,
+            lang: detectedLang,
+            translations: mapTranslationsMap(restMatch?.translations, restById),
+          };
+        })
+      : restPosts.map((rp) => {
+          const wpCats =
+            rp._embedded?.["wp:term"]
+              ?.flat()
+              .filter((t) => t.taxonomy === "category") ?? [];
+          const preferredCat =
+            wpCats.find((c) => c.slug !== "uncategorized") ?? wpCats[0];
+          const featuredMedia = rp._embedded?.["wp:featuredmedia"]?.[0];
+          const authorName = rp._embedded?.author?.[0]?.name;
+          return {
+            id: String(rp.id),
+            slug: rp.slug,
+            title: decodeBasicEntities(rp.title?.rendered ?? ""),
+            date: rp.date ?? "",
+            content: rp.content?.rendered ?? "",
+            excerpt: rp.excerpt?.rendered ?? "",
+            category: preferredCat?.name,
+            lang:
+              rp.lang?.toLowerCase() ??
+              detectLocaleFromUri(rp.link, rp.slug) ??
+              undefined,
+            translations: mapTranslationsMap(rp.translations, restById),
+            author: authorName ? { node: { name: authorName } } : null,
+            featuredImage: featuredMedia?.source_url
+              ? {
+                  node: {
+                    sourceUrl: featuredMedia.source_url,
+                    altText: featuredMedia.alt_text ?? null,
+                  },
+                }
+              : null,
+          };
+        });
+
+  const hasExplicitLangMetadata = enriched.some(
+    (p) => p.lang === "en" || p.lang === "de",
+  );
+  if (!hasExplicitLangMetadata) {
+    // WordPress does not have Polylang language tags on posts yet — show all published posts
+    return enriched;
+  }
+
+  return enriched.filter((p) => {
+    const itemLocale = p.lang ? normalizeLocale(p.lang) : "en";
+    return itemLocale === locale;
+  });
 }
 
 const HOME_WP_QUERY = gql`
@@ -243,13 +778,13 @@ const HOME_WP_QUERY = gql`
       language
       siteIconUrl
     }
-    menus(first: 10) {
+    menus(first: 20) {
       nodes {
         id
         name
         slug
         locations
-        menuItems(first: 30) {
+        menuItems(first: 40) {
           nodes {
             id
             label
@@ -262,9 +797,10 @@ const HOME_WP_QUERY = gql`
         }
       }
     }
-    pages(first: 20) {
+    pages(first: 30) {
       nodes {
         id
+        databaseId
         title
         slug
         uri
@@ -278,10 +814,12 @@ const HOME_WP_QUERY = gql`
         }
       }
     }
-    posts(first: 3) {
+    posts(first: 30) {
       nodes {
         id
+        databaseId
         slug
+        uri
         title
         date
         excerpt
@@ -308,93 +846,358 @@ const HOME_WP_QUERY = gql`
 `;
 
 export const getHomeWordPressData = cache(
-  async (): Promise<HomeWordPressData> => {
-  try {
-    const [graphqlRes, restRoot] = await Promise.all([
-      client.query<WpHomeQueryResult>({
-        query: HOME_WP_QUERY,
-        fetchPolicy: "no-cache",
-      }),
-      fetchWpRestRoot(),
-    ]);
+  async (locale: Locale = DEFAULT_LOCALE): Promise<HomeWordPressData> => {
+    const activeLocale = normalizeLocale(locale);
 
-    const data = graphqlRes.data;
-    const gs = data?.generalSettings;
-    const wpUrl = gs?.url || restRoot?.url || WP_BASE_URL;
-    const title = gs?.title?.trim() || restRoot?.name?.trim() || DEFAULT_SITE_TITLE;
-    const description =
-      gs?.description?.trim() || restRoot?.description?.trim() || "";
-    const rawLang = (gs?.language || "").toLowerCase();
-    const language: "en" | "de" = rawLang.startsWith("de") ? "de" : "en";
-    const siteIconUrl =
-      gs?.siteIconUrl ||
-      (restRoot?.site_icon_url && restRoot.site_icon_url.length > 0
-        ? restRoot.site_icon_url
-        : null);
+    try {
+      const [graphqlRes, restRoot, restPages, restPosts] = await Promise.all([
+        client
+          .query<WpHomeQueryResult>({
+            query: HOME_WP_QUERY,
+            fetchPolicy: "no-cache",
+          })
+          .catch(() => null),
+        fetchJsonWithTimeout<WpRestRoot>(`${WP_BASE_URL}/wp-json`),
+        fetchJsonWithTimeout<WpRestItem[]>(
+          `${WP_BASE_URL}/wp-json/wp/v2/pages?_embed&per_page=30&lang=${activeLocale}`,
+        ),
+        fetchJsonWithTimeout<WpRestItem[]>(
+          `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=30&lang=${activeLocale}`,
+        ),
+      ]);
 
-    const siteLogoUrl =
-      restRoot?.site_logo && restRoot.site_logo > 0
-        ? await fetchMediaUrlByDatabaseId(restRoot.site_logo)
-        : null;
+      const data = graphqlRes?.data;
+      const gs = data?.generalSettings;
+      const safeRestPages = Array.isArray(restPages) ? restPages : [];
+      const safeRestPosts = Array.isArray(restPosts) ? restPosts : [];
 
-    const menus = data?.menus?.nodes ?? [];
-    const pages = data?.pages?.nodes ?? [];
+      const homeAcf = pickHomePageAcf(safeRestPages, activeLocale);
+      const content = mergeAcfIntoHomeContent(homeAcf, activeLocale);
 
-    const headerMenu = findMenuByKeywords(menus, [
-      "primary",
-      "header",
-      "main",
-      "top",
-    ]);
-    const footerMenu = findMenuByKeywords(menus, ["footer", "menu"]);
-    const socialMenu = findMenuByKeywords(menus, ["social"]);
+      const wpUrl = gs?.url || restRoot?.url || WP_BASE_URL;
+      const acfSiteTitle = homeAcf
+        ? readAcfString(homeAcf, "site_title", activeLocale)
+        : undefined;
+      const acfSiteTagline = homeAcf
+        ? readAcfString(homeAcf, "footer_description", activeLocale) ||
+          readAcfString(homeAcf, "site_tagline", activeLocale)
+        : undefined;
 
-    const headerLinks = mapMenuItems(headerMenu, wpUrl, pages);
-    const footerMenuLinks = mapMenuItems(footerMenu, wpUrl, pages);
-    const socialLinks = mapMenuItems(socialMenu, wpUrl, pages);
+      const title =
+        acfSiteTitle ||
+        gs?.title?.trim() ||
+        restRoot?.name?.trim() ||
+        DEFAULT_SITE_TITLE;
+      const description =
+        acfSiteTagline ||
+        gs?.description?.trim() ||
+        restRoot?.description?.trim() ||
+        "";
+      const siteIconUrl =
+        gs?.siteIconUrl ||
+        (restRoot?.site_icon_url && restRoot.site_icon_url.length > 0
+          ? restRoot.site_icon_url
+          : null);
 
-    const latestPosts: Post[] = (data?.posts?.nodes ?? []).map((p) => {
-      const cats = p.categories?.nodes ?? [];
-      const preferredCategory =
-        cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
+      const siteLogoUrl =
+        restRoot?.site_logo && restRoot.site_logo > 0
+          ? await fetchMediaUrlByDatabaseId(restRoot.site_logo)
+          : null;
+
+      const restPageById = new Map<number, WpRestItem>();
+      const restPageBySlug = new Map<string, WpRestItem>();
+      for (const rp of safeRestPages) {
+        restPageById.set(rp.id, rp);
+        restPageBySlug.set(rp.slug, rp);
+      }
+
+      const graphqlPages = data?.pages?.nodes ?? [];
+      const pages: WordPressPage[] =
+        graphqlPages.length > 0
+          ? graphqlPages.map((p) => {
+              const restMatch =
+                (p.databaseId ? restPageById.get(p.databaseId) : undefined) ??
+                restPageBySlug.get(p.slug);
+              return {
+                ...p,
+                lang:
+                  restMatch?.lang?.toLowerCase() ??
+                  detectLocaleFromUri(restMatch?.link ?? p.uri, p.slug) ??
+                  undefined,
+                translations: mapTranslationsMap(
+                  restMatch?.translations,
+                  restPageById,
+                ),
+              };
+            })
+          : safeRestPages.map((rp) => {
+              const featuredMedia = rp._embedded?.["wp:featuredmedia"]?.[0];
+              return {
+                id: String(rp.id),
+                title: decodeBasicEntities(rp.title?.rendered ?? ""),
+                slug: rp.slug,
+                uri: normalizeWpHref(rp.link, wpUrl),
+                content: rp.content?.rendered ?? "",
+                date: rp.date,
+                lang:
+                  rp.lang?.toLowerCase() ??
+                  detectLocaleFromUri(rp.link, rp.slug) ??
+                  undefined,
+                translations: mapTranslationsMap(rp.translations, restPageById),
+                featuredImage: featuredMedia?.source_url
+                  ? {
+                      node: {
+                        sourceUrl: featuredMedia.source_url,
+                        altText: featuredMedia.alt_text ?? null,
+                      },
+                    }
+                  : null,
+              };
+            });
+
+      const menus = data?.menus?.nodes ?? [];
+      const headerMenu = findMenuByLocaleAndKeywords(menus, activeLocale, [
+        "primary",
+        "header",
+        "main",
+        "top",
+      ]);
+      const footerMenu = findMenuByLocaleAndKeywords(menus, activeLocale, [
+        "footer",
+        "menu",
+      ]);
+      const socialMenu = findMenuByLocaleAndKeywords(menus, activeLocale, [
+        "social",
+      ]);
+
+      const headerLinks = mapMenuItems(headerMenu, wpUrl, pages);
+      const footerMenuLinks = mapMenuItems(footerMenu, wpUrl, pages);
+      const socialLinks = mapMenuItems(socialMenu, wpUrl, pages);
+
+      const filteredPosts = enrichPostsWithRestAndFilter(
+        data?.posts?.nodes ?? [],
+        safeRestPosts,
+        activeLocale,
+      );
+
       return {
-        ...p,
-        category: preferredCategory?.name,
+        site: {
+          title,
+          description,
+          url: wpUrl,
+          language: activeLocale,
+          siteIconUrl,
+          siteLogoUrl,
+          headerLinks:
+            headerLinks.length > 0
+              ? headerLinks
+              : getDefaultHeaderLinks(activeLocale),
+          footerMenuLinks:
+            footerMenuLinks.length > 0
+              ? footerMenuLinks
+              : getDefaultFooterMenuLinks(activeLocale),
+          socialLinks:
+            socialLinks.length > 0 ? socialLinks : DEFAULT_SOCIAL_LINKS,
+          legalLinks: buildLegalLinks(menus, pages, wpUrl, activeLocale),
+        },
+        content,
+        latestPosts: filteredPosts.slice(0, 3),
+        pages,
       };
-    });
+    } catch {
+      return {
+        site: getDefaultSiteData(activeLocale),
+        content: getDefaultHomeContent(activeLocale),
+        latestPosts: [],
+        pages: [],
+      };
+    }
+  },
+);
 
-    return {
-      site: {
-        title,
-        description,
-        url: wpUrl,
-        language,
-        siteIconUrl,
-        siteLogoUrl,
-        headerLinks:
-          headerLinks.length > 0 ? headerLinks : DEFAULT_HEADER_LINKS,
-        footerMenuLinks:
-          footerMenuLinks.length > 0
-            ? footerMenuLinks
-            : DEFAULT_FOOTER_MENU_LINKS,
-        socialLinks:
-          socialLinks.length > 0 ? socialLinks : DEFAULT_SOCIAL_LINKS,
-        legalLinks: buildLegalLinks(menus, pages, wpUrl),
-      },
-      latestPosts,
-      pages,
-    };
+export async function getWordPressPosts(
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<Post[]> {
+  const activeLocale = normalizeLocale(locale);
+  try {
+    const [graphqlRes, restPosts] = await Promise.all([
+      client
+        .query<WpHomeQueryResult>({
+          query: gql`
+            query allPostsMultilingual {
+              posts(first: 50) {
+                nodes {
+                  id
+                  databaseId
+                  slug
+                  uri
+                  title
+                  date
+                  excerpt
+                  author {
+                    node {
+                      name
+                    }
+                  }
+                  categories {
+                    nodes {
+                      name
+                      slug
+                    }
+                  }
+                  featuredImage {
+                    node {
+                      sourceUrl
+                      altText
+                    }
+                  }
+                }
+              }
+            }
+          `,
+          fetchPolicy: "no-cache",
+        })
+        .catch(() => null),
+      fetchJsonWithTimeout<WpRestItem[]>(
+        `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=50&lang=${activeLocale}`,
+      ),
+    ]);
+
+    return enrichPostsWithRestAndFilter(
+      graphqlRes?.data?.posts?.nodes ?? [],
+      Array.isArray(restPosts) ? restPosts : [],
+      activeLocale,
+    );
   } catch {
-    return {
-      site: getDefaultSiteData(),
-      latestPosts: [],
-      pages: [],
-    };
+    return [];
   }
-});
+}
 
-export async function getWordPressSiteData(): Promise<WordPressSiteData> {
-  const { site } = await getHomeWordPressData();
+export async function getWordPressPostBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<{ post: Post | null; relatedPosts: Post[] }> {
+  const activeLocale = normalizeLocale(locale);
+  try {
+    const [postRes, restAllPosts, allGraphqlPosts] = await Promise.all([
+      client
+        .query<{ post?: WpGraphqlPostNode | null }>({
+          query: gql`
+            query postBySlug($slug: ID!) {
+              post(id: $slug, idType: SLUG) {
+                id
+                databaseId
+                slug
+                uri
+                title
+                date
+                content
+                excerpt
+                author {
+                  node {
+                    name
+                  }
+                }
+                categories {
+                  nodes {
+                    name
+                    slug
+                  }
+                }
+                featuredImage {
+                  node {
+                    sourceUrl
+                    altText
+                  }
+                }
+              }
+            }
+          `,
+          variables: { slug },
+          fetchPolicy: "no-cache",
+        })
+        .catch(() => null),
+      fetchJsonWithTimeout<WpRestItem[]>(
+        `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=50`,
+      ),
+      getWordPressPosts(activeLocale),
+    ]);
+
+    const safeRestPosts = Array.isArray(restAllPosts) ? restAllPosts : [];
+    const restById = new Map<number, WpRestItem>();
+    const restBySlug = new Map<string, WpRestItem>();
+    for (const rp of safeRestPosts) {
+      restById.set(rp.id, rp);
+      restBySlug.set(rp.slug, rp);
+    }
+
+    const gp = postRes?.data?.post;
+    let post: Post | null = null;
+
+    if (gp) {
+      const restMatch =
+        (gp.databaseId ? restById.get(gp.databaseId) : undefined) ??
+        restBySlug.get(gp.slug);
+      const cats = gp.categories?.nodes ?? [];
+      const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
+      post = {
+        ...gp,
+        category: preferred?.name ?? undefined,
+        lang:
+          restMatch?.lang?.toLowerCase() ??
+          detectLocaleFromUri(restMatch?.link ?? gp.uri, gp.slug) ??
+          undefined,
+        translations: mapTranslationsMap(restMatch?.translations, restById),
+      };
+    } else if (restBySlug.has(slug)) {
+      const rp = restBySlug.get(slug)!;
+      const wpCats =
+        rp._embedded?.["wp:term"]
+          ?.flat()
+          .filter((t) => t.taxonomy === "category") ?? [];
+      const preferredCat =
+        wpCats.find((c) => c.slug !== "uncategorized") ?? wpCats[0];
+      const featuredMedia = rp._embedded?.["wp:featuredmedia"]?.[0];
+      const authorName = rp._embedded?.author?.[0]?.name;
+      post = {
+        id: String(rp.id),
+        slug: rp.slug,
+        title: decodeBasicEntities(rp.title?.rendered ?? ""),
+        date: rp.date ?? "",
+        content: rp.content?.rendered ?? "",
+        excerpt: rp.excerpt?.rendered ?? "",
+        category: preferredCat?.name,
+        lang:
+          rp.lang?.toLowerCase() ??
+          detectLocaleFromUri(rp.link, rp.slug) ??
+          undefined,
+        translations: mapTranslationsMap(rp.translations, restById),
+        author: authorName ? { node: { name: authorName } } : null,
+        featuredImage: featuredMedia?.source_url
+          ? {
+              node: {
+                sourceUrl: featuredMedia.source_url,
+                altText: featuredMedia.alt_text ?? null,
+              },
+            }
+          : null,
+      };
+    }
+
+    const relatedPosts = allGraphqlPosts
+      .filter((p) => p.slug !== slug)
+      .slice(0, 3);
+
+    return { post, relatedPosts };
+  } catch {
+    return { post: null, relatedPosts: [] };
+  }
+}
+
+export async function getWordPressSiteData(
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<WordPressSiteData> {
+  const { site } = await getHomeWordPressData(locale);
   return site;
 }
 
@@ -417,7 +1220,7 @@ export async function getCachedSiteMetadata() {
         `,
         fetchPolicy: "no-cache",
       }),
-      fetchWpRestRoot(),
+      fetchJsonWithTimeout<WpRestRoot>(`${WP_BASE_URL}/wp-json`),
     ]);
 
     const gs = graphqlRes.data?.generalSettings;
@@ -432,7 +1235,7 @@ export async function getCachedSiteMetadata() {
         ? restRoot.site_icon_url
         : null);
     const rawLang = (gs?.language || "").toLowerCase();
-    const language: "en" | "de" = rawLang.startsWith("de") ? "de" : "en";
+    const language: Locale = rawLang.startsWith("de") ? "de" : "en";
 
     return {
       title,
@@ -452,8 +1255,53 @@ export async function getCachedSiteMetadata() {
 
 export async function getWordPressPageBySlug(
   slug: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<WordPressPage | null> {
+  const { pages } = await getHomeWordPressData(locale);
+  const directMatch = pages.find(
+    (p) => p.slug.toLowerCase() === slug.toLowerCase(),
+  );
+
+  // If the current page has a Polylang translation matching active locale, return that translated page!
+  if (directMatch?.translations?.[locale]) {
+    const translatedSlug = directMatch.translations[locale];
+    const translatedPage = pages.find(
+      (p) => p.slug.toLowerCase() === translatedSlug?.toLowerCase(),
+    );
+    if (translatedPage) return translatedPage;
+  }
+
+  if (directMatch) return directMatch;
+
   try {
+    const restBySlug = await fetchJsonWithTimeout<WpRestItem[]>(
+      `${WP_BASE_URL}/wp-json/wp/v2/pages?_embed&slug=${encodeURIComponent(slug)}`,
+    );
+    const rp = Array.isArray(restBySlug) ? restBySlug[0] : undefined;
+    if (rp) {
+      const featuredMedia = rp._embedded?.["wp:featuredmedia"]?.[0];
+      return {
+        id: String(rp.id),
+        title: decodeBasicEntities(rp.title?.rendered ?? ""),
+        slug: rp.slug,
+        uri: normalizeWpHref(rp.link, WP_BASE_URL),
+        content: rp.content?.rendered ?? "",
+        date: rp.date,
+        lang:
+          rp.lang?.toLowerCase() ??
+          detectLocaleFromUri(rp.link, rp.slug) ??
+          undefined,
+        featuredImage: featuredMedia?.source_url
+          ? {
+              node: {
+                sourceUrl: featuredMedia.source_url,
+                altText: featuredMedia.alt_text ?? null,
+              },
+            }
+          : null,
+      };
+    }
+
     const { data } = await client.query<{ page?: WordPressPage | null }>({
       query: gql`
         query pageBySlug($slug: ID!) {

@@ -1,0 +1,1281 @@
+[
+  {
+    "key": "group_elovate_home_bilingual",
+    "title": "Elovate Home & Site Content (EN / DE)",
+    "fields": [
+      {
+        "key": "field_tab_hero",
+        "label": "Hero",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_hero_title_prefix",
+        "label": "Hero Title (Line 1)",
+        "name": "hero_title_prefix",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_hero_title_emphasis",
+        "label": "Hero Title Emphasis (Line 2 Italic)",
+        "name": "hero_title_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_hero_description",
+        "label": "Hero Description",
+        "name": "hero_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_hero_primary_cta",
+        "label": "Primary CTA Label",
+        "name": "hero_primary_cta",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_hero_secondary_cta",
+        "label": "Secondary CTA Label",
+        "name": "hero_secondary_cta",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_tab_numbers",
+        "label": "Numbers & Metrics",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_numbers_heading_top",
+        "label": "Numbers Heading Top",
+        "name": "numbers_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_numbers_heading_emphasis",
+        "label": "Numbers Heading Emphasis",
+        "name": "numbers_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_numbers_intro_1",
+        "label": "Numbers Intro Paragraph 1",
+        "name": "numbers_intro_1",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_numbers_intro_2",
+        "label": "Numbers Intro Paragraph 2",
+        "name": "numbers_intro_2",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_metric_1_label",
+        "label": "Metric 1 Label",
+        "name": "metric_1_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_metric_1_value",
+        "label": "Metric 1 Value",
+        "name": "metric_1_value",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_metric_2_label",
+        "label": "Metric 2 Label",
+        "name": "metric_2_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_metric_2_value",
+        "label": "Metric 2 Value",
+        "name": "metric_2_value",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_metric_3_label",
+        "label": "Metric 3 Label",
+        "name": "metric_3_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_metric_3_value",
+        "label": "Metric 3 Value",
+        "name": "metric_3_value",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_numbers_source",
+        "label": "Numbers Source Text",
+        "name": "numbers_source",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_tab_services",
+        "label": "Services & Process",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_services_heading_top",
+        "label": "Services Heading Top",
+        "name": "services_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_services_heading_emphasis",
+        "label": "Services Heading Emphasis",
+        "name": "services_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_services_intro",
+        "label": "Services Intro",
+        "name": "services_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_services_cta_label",
+        "label": "Services CTA Label",
+        "name": "services_cta_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_service_1_title",
+        "label": "Service 1 Title",
+        "name": "service_1_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_service_1_description",
+        "label": "Service 1 Description",
+        "name": "service_1_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_service_2_title",
+        "label": "Service 2 Title",
+        "name": "service_2_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_service_2_description",
+        "label": "Service 2 Description",
+        "name": "service_2_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_service_3_title",
+        "label": "Service 3 Title",
+        "name": "service_3_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_service_3_description",
+        "label": "Service 3 Description",
+        "name": "service_3_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_service_4_title",
+        "label": "Service 4 Title",
+        "name": "service_4_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_service_4_description",
+        "label": "Service 4 Description",
+        "name": "service_4_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_service_5_title",
+        "label": "Service 5 Title",
+        "name": "service_5_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_service_5_description",
+        "label": "Service 5 Description",
+        "name": "service_5_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_how_it_works_title",
+        "label": "How It Works Title",
+        "name": "how_it_works_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_step_1_title",
+        "label": "Step 1 Title",
+        "name": "step_1_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_step_1_text",
+        "label": "Step 1 Description",
+        "name": "step_1_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_step_2_title",
+        "label": "Step 2 Title",
+        "name": "step_2_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_step_2_text",
+        "label": "Step 2 Description",
+        "name": "step_2_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_step_3_title",
+        "label": "Step 3 Title",
+        "name": "step_3_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_step_3_text",
+        "label": "Step 3 Description",
+        "name": "step_3_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_step_4_title",
+        "label": "Step 4 Title",
+        "name": "step_4_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_step_4_text",
+        "label": "Step 4 Description",
+        "name": "step_4_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_tab_properties",
+        "label": "Featured Properties",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_properties_heading_top",
+        "label": "Properties Heading Top",
+        "name": "properties_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_properties_heading_emphasis",
+        "label": "Properties Heading Emphasis",
+        "name": "properties_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_properties_intro",
+        "label": "Properties Intro",
+        "name": "properties_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_properties_view_all_label",
+        "label": "View All Label",
+        "name": "properties_view_all_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_properties_bottom_note",
+        "label": "Properties Bottom Note",
+        "name": "properties_bottom_note",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_name",
+        "label": "Property 1 Name",
+        "name": "property_1_name",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_location",
+        "label": "Property 1 Location",
+        "name": "property_1_location",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_description",
+        "label": "Property 1 Description",
+        "name": "property_1_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_property_1_image",
+        "label": "Property 1 Image",
+        "name": "property_1_image",
+        "type": "image",
+        "return_format": "url",
+        "preview_size": "medium",
+        "library": "all"
+      },
+      {
+        "key": "field_property_1_specs",
+        "label": "Property 1 Specs (pipe-separated: 650 m² | 2 floors | 8 beds | 2 baths)",
+        "name": "property_1_specs",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_invest_label",
+        "label": "Property 1 Invest/Acquire Label",
+        "name": "property_1_invest_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_invest_value",
+        "label": "Property 1 Invest/Acquire Value",
+        "name": "property_1_invest_value",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_irr",
+        "label": "Property 1 IRR",
+        "name": "property_1_irr",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_return_label",
+        "label": "Property 1 Return Label",
+        "name": "property_1_return_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_1_return_value",
+        "label": "Property 1 Return Value",
+        "name": "property_1_return_value",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_name",
+        "label": "Property 2 Name",
+        "name": "property_2_name",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_location",
+        "label": "Property 2 Location",
+        "name": "property_2_location",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_description",
+        "label": "Property 2 Description",
+        "name": "property_2_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_property_2_image",
+        "label": "Property 2 Image",
+        "name": "property_2_image",
+        "type": "image",
+        "return_format": "url",
+        "preview_size": "medium",
+        "library": "all"
+      },
+      {
+        "key": "field_property_2_specs",
+        "label": "Property 2 Specs (pipe-separated: 650 m² | 2 floors | 8 beds | 2 baths)",
+        "name": "property_2_specs",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_invest_label",
+        "label": "Property 2 Invest/Acquire Label",
+        "name": "property_2_invest_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_invest_value",
+        "label": "Property 2 Invest/Acquire Value",
+        "name": "property_2_invest_value",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_irr",
+        "label": "Property 2 IRR",
+        "name": "property_2_irr",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_return_label",
+        "label": "Property 2 Return Label",
+        "name": "property_2_return_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_2_return_value",
+        "label": "Property 2 Return Value",
+        "name": "property_2_return_value",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_3_name",
+        "label": "Property 3 Name",
+        "name": "property_3_name",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_3_location",
+        "label": "Property 3 Location",
+        "name": "property_3_location",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_property_3_description",
+        "label": "Property 3 Description",
+        "name": "property_3_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_property_3_image",
+        "label": "Property 3 Image",
+        "name": "property_3_image",
+        "type": "image",
+        "return_format": "url",
+        "preview_size": "medium",
+        "library": "all"
+      },
+      {
+        "key": "field_property_3_specs",
+        "label": "Property 3 Specs (pipe-separated: 650 m² | 2 floors | 8 beds | 2 baths)",
+        "name": "property_3_specs",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_tab_partners_testimonials",
+        "label": "Partners & Testimonials",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_partners_heading_top",
+        "label": "Partners Heading Top",
+        "name": "partners_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_partners_heading_emphasis",
+        "label": "Partners Heading Emphasis",
+        "name": "partners_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_partners_description",
+        "label": "Partners Description",
+        "name": "partners_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_testimonials_heading_top",
+        "label": "Testimonials Heading Top",
+        "name": "testimonials_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonials_heading_emphasis",
+        "label": "Testimonials Heading Emphasis",
+        "name": "testimonials_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonials_disclaimer",
+        "label": "Testimonials Disclaimer",
+        "name": "testimonials_disclaimer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_testimonial_1_name",
+        "label": "Testimonial 1 Name",
+        "name": "testimonial_1_name",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonial_1_role",
+        "label": "Testimonial 1 Role",
+        "name": "testimonial_1_role",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonial_1_quote",
+        "label": "Testimonial 1 Quote",
+        "name": "testimonial_1_quote",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_testimonial_1_image",
+        "label": "Testimonial 1 Portrait",
+        "name": "testimonial_1_image",
+        "type": "image",
+        "return_format": "url",
+        "preview_size": "medium",
+        "library": "all"
+      },
+      {
+        "key": "field_testimonial_2_name",
+        "label": "Testimonial 2 Name",
+        "name": "testimonial_2_name",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonial_2_role",
+        "label": "Testimonial 2 Role",
+        "name": "testimonial_2_role",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonial_2_quote",
+        "label": "Testimonial 2 Quote",
+        "name": "testimonial_2_quote",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_testimonial_2_image",
+        "label": "Testimonial 2 Portrait",
+        "name": "testimonial_2_image",
+        "type": "image",
+        "return_format": "url",
+        "preview_size": "medium",
+        "library": "all"
+      },
+      {
+        "key": "field_testimonial_3_name",
+        "label": "Testimonial 3 Name",
+        "name": "testimonial_3_name",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonial_3_role",
+        "label": "Testimonial 3 Role",
+        "name": "testimonial_3_role",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_testimonial_3_quote",
+        "label": "Testimonial 3 Quote",
+        "name": "testimonial_3_quote",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_testimonial_3_image",
+        "label": "Testimonial 3 Portrait",
+        "name": "testimonial_3_image",
+        "type": "image",
+        "return_format": "url",
+        "preview_size": "medium",
+        "library": "all"
+      },
+      {
+        "key": "field_case_study_title",
+        "label": "Case Study Title",
+        "name": "case_study_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_case_study_description",
+        "label": "Case Study Description",
+        "name": "case_study_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_case_study_before_caption",
+        "label": "Case Study Before Caption",
+        "name": "case_study_before_caption",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_case_study_after_caption",
+        "label": "Case Study After Caption",
+        "name": "case_study_after_caption",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_tab_sustainability_faq",
+        "label": "Sustainability & FAQ",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_sustainability_heading_top",
+        "label": "Sustainability Heading Top",
+        "name": "sustainability_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_sustainability_heading_emphasis",
+        "label": "Sustainability Heading Emphasis",
+        "name": "sustainability_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_sustainability_intro",
+        "label": "Sustainability Intro",
+        "name": "sustainability_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_sustainability_label",
+        "label": "Sustainability Green Label",
+        "name": "sustainability_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_sustainability_image_caption",
+        "label": "Sustainability Image Caption",
+        "name": "sustainability_image_caption",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_sustainability_closing_note",
+        "label": "Sustainability Closing Note",
+        "name": "sustainability_closing_note",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_priority_1_title",
+        "label": "Priority 1 Title",
+        "name": "priority_1_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_priority_1_text",
+        "label": "Priority 1 Description",
+        "name": "priority_1_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_priority_2_title",
+        "label": "Priority 2 Title",
+        "name": "priority_2_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_priority_2_text",
+        "label": "Priority 2 Description",
+        "name": "priority_2_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_priority_3_title",
+        "label": "Priority 3 Title",
+        "name": "priority_3_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_priority_3_text",
+        "label": "Priority 3 Description",
+        "name": "priority_3_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_heading",
+        "label": "FAQ Heading",
+        "name": "faq_heading",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_intro",
+        "label": "FAQ Intro",
+        "name": "faq_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_1_question",
+        "label": "FAQ 1 Question",
+        "name": "faq_1_question",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_1_answer",
+        "label": "FAQ 1 Answer",
+        "name": "faq_1_answer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_2_question",
+        "label": "FAQ 2 Question",
+        "name": "faq_2_question",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_2_answer",
+        "label": "FAQ 2 Answer",
+        "name": "faq_2_answer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_3_question",
+        "label": "FAQ 3 Question",
+        "name": "faq_3_question",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_3_answer",
+        "label": "FAQ 3 Answer",
+        "name": "faq_3_answer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_4_question",
+        "label": "FAQ 4 Question",
+        "name": "faq_4_question",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_4_answer",
+        "label": "FAQ 4 Answer",
+        "name": "faq_4_answer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_5_question",
+        "label": "FAQ 5 Question",
+        "name": "faq_5_question",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_5_answer",
+        "label": "FAQ 5 Answer",
+        "name": "faq_5_answer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_6_question",
+        "label": "FAQ 6 Question",
+        "name": "faq_6_question",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_6_answer",
+        "label": "FAQ 6 Answer",
+        "name": "faq_6_answer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_faq_7_question",
+        "label": "FAQ 7 Question",
+        "name": "faq_7_question",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_faq_7_answer",
+        "label": "FAQ 7 Answer",
+        "name": "faq_7_answer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_tab_journal_blog",
+        "label": "Journal & Blog",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_journal_heading_top",
+        "label": "Home Journal Heading Top",
+        "name": "journal_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_journal_heading_emphasis",
+        "label": "Home Journal Heading Emphasis",
+        "name": "journal_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_journal_intro",
+        "label": "Home Journal Intro",
+        "name": "journal_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_journal_view_all_label",
+        "label": "Home Journal View All Label",
+        "name": "journal_view_all_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_blog_eyebrow",
+        "label": "Blog Page Eyebrow",
+        "name": "blog_eyebrow",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_blog_hero_title_top",
+        "label": "Blog Page Title Top",
+        "name": "blog_hero_title_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_blog_hero_title_emphasis",
+        "label": "Blog Page Title Emphasis",
+        "name": "blog_hero_title_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_blog_hero_copy",
+        "label": "Blog Page Intro Copy",
+        "name": "blog_hero_copy",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_tab_contact_brand",
+        "label": "Contact & Brand",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_contact_heading_top",
+        "label": "Contact Heading Top",
+        "name": "contact_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_heading_emphasis",
+        "label": "Contact Heading Emphasis",
+        "name": "contact_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_disclaimer",
+        "label": "Contact Disclaimer",
+        "name": "contact_disclaimer",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_contact_details_title",
+        "label": "Contact Details Title",
+        "name": "contact_details_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_phone",
+        "label": "Phone Number",
+        "name": "contact_phone",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_email",
+        "label": "Email Address",
+        "name": "contact_email",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_address_line1",
+        "label": "Street Address",
+        "name": "contact_address_line1",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_address_line2",
+        "label": "City / Postcode",
+        "name": "contact_address_line2",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_hours",
+        "label": "Business Hours",
+        "name": "contact_hours",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_emergency_title",
+        "label": "Emergency Title",
+        "name": "contact_emergency_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_emergency_description",
+        "label": "Emergency Description",
+        "name": "contact_emergency_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_contact_emergency_number",
+        "label": "Emergency Number",
+        "name": "contact_emergency_number",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_form_title",
+        "label": "Proposal Form Title",
+        "name": "contact_form_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_contact_form_submit",
+        "label": "Proposal Form Submit Label",
+        "name": "contact_form_submit",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_site_title",
+        "label": "Site Title Override (optional)",
+        "name": "site_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_footer_description",
+        "label": "Footer Brand Description",
+        "name": "footer_description",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "post_type",
+          "operator": "==",
+          "value": "page"
+        }
+      ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Structured bilingual fields for the Elovate Immobilien Next.js frontend. Supports separate EN/DE pages via Polylang.",
+    "show_in_rest": 1
+  }
+]

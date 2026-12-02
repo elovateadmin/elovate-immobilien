@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getDefaultHomeContent, type HomeContentData, type Locale } from "./lib/i18n";
 import {
   DEFAULT_FOOTER_MENU_LINKS,
   DEFAULT_LEGAL_LINKS,
@@ -9,18 +10,35 @@ import {
   type WordPressSiteData,
 } from "./lib/wordpress-types";
 
-export function HomeFooter({ site }: { site?: WordPressSiteData }) {
+export function HomeFooter({
+  site,
+  content,
+  locale,
+}: {
+  site?: WordPressSiteData;
+  content?: HomeContentData;
+  locale?: Locale;
+}) {
+  const activeLocale = locale ?? site?.language ?? "en";
+  const resolvedContent = content ?? getDefaultHomeContent(activeLocale);
+  const footerCopy = resolvedContent.footer;
+  const contact = resolvedContent.contact;
+
   const siteTitle = site?.title || DEFAULT_SITE_TITLE;
-  const siteDescription = site?.description || DEFAULT_SITE_DESCRIPTION;
+  const siteDescription =
+    site?.description ||
+    (activeLocale === "de"
+      ? "Strategische Immobilienverwaltung für maximale Rendite, langfristige Wertsteigerung und nachhaltige Wertschöpfung bei Wohn- und Gewerbeimmobilien."
+      : DEFAULT_SITE_DESCRIPTION);
   const logoSrc = site?.siteLogoUrl || "/images/logo-color.png";
 
   const linkGroups = [
     {
-      title: "Menu",
+      title: footerCopy.menuHeading,
       links: site?.footerMenuLinks ?? DEFAULT_FOOTER_MENU_LINKS,
     },
     {
-      title: "Social",
+      title: footerCopy.socialHeading,
       links: site?.socialLinks ?? DEFAULT_SOCIAL_LINKS,
     },
   ];
@@ -68,24 +86,28 @@ export function HomeFooter({ site }: { site?: WordPressSiteData }) {
               </div>
             ))}
             <div>
-              <h3>Contact</h3>
-              <span>Phone</span>
-              <a href="tel:+000000000">[Phone number]</a>
-              <span>Email</span>
-              <a href="mailto:hello@example.com">hello@example.com</a>
-              <span>Address</span>
+              <h3>{footerCopy.contactHeading}</h3>
+              <span>{footerCopy.phoneLabel}</span>
+              <a href={`tel:${contact.phoneValue.replace(/[^\d+]/g, "") || "+000000000"}`}>
+                {contact.phoneValue}
+              </a>
+              <span>{footerCopy.emailLabel}</span>
+              <a href={`mailto:${contact.emailValue}`}>{contact.emailValue}</a>
+              <span>{footerCopy.addressLabel}</span>
               <p>
-                [Street address]
+                {contact.addressLine1}
                 <br />
-                [City / postcode]
+                {contact.addressLine2}
               </p>
-              <span>Business hours</span>
-              <p>[Business hours]</p>
+              <span>{footerCopy.hoursLabel}</span>
+              <p>{contact.hoursValue}</p>
             </div>
           </div>
         </div>
         <div className="home-footer-bottom">
-          <span>© 2026 {siteTitle}. All rights reserved.</span>
+          <span>
+            © 2026 {siteTitle}. {footerCopy.copyrightSuffix}
+          </span>
           <nav aria-label="Legal">
             {legalLinks.map(({ label, href, target }) => (
               <Link

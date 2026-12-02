@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { getDefaultHomeContent, type HomeContentData, type Locale } from "./lib/i18n";
 
-export function BlogNewsletter() {
+export function BlogNewsletter({
+  locale = "en",
+  copy,
+}: {
+  locale?: Locale;
+  copy?: HomeContentData["blog"];
+}) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const resolved = copy ?? getDefaultHomeContent(locale).blog;
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -19,17 +27,15 @@ export function BlogNewsletter() {
         <div className="blog-newsletter-grid">
           <div className="blog-newsletter-left">
             <h2 id="newsletter-heading">
-              <span>Fresh perspectives,</span>
-              <em>straight to your inbox.</em>
+              <span>{resolved.newsletterHeadingTop}</span>
+              <em>{resolved.newsletterHeadingEmphasis}</em>
             </h2>
           </div>
           <div className="blog-newsletter-right">
-            <p className="blog-newsletter-copy">
-              A considered take on property. Occasional updates from Elovate.
-            </p>
+            <p className="blog-newsletter-copy">{resolved.newsletterCopy}</p>
             {subscribed ? (
               <p className="blog-newsletter-success" role="status">
-                Thank you for subscribing. We&apos;ll be in touch soon.
+                {resolved.newsletterSuccess}
               </p>
             ) : (
               <form className="blog-newsletter-form" onSubmit={handleSubmit}>
@@ -37,15 +43,15 @@ export function BlogNewsletter() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Your email address"
-                  aria-label="Email address"
+                  placeholder={resolved.newsletterPlaceholder}
+                  aria-label={resolved.newsletterPlaceholder}
                   required
                 />
-                <button type="submit">Subscribe</button>
+                <button type="submit">{resolved.newsletterSubscribe}</button>
               </form>
             )}
             <small className="blog-newsletter-disclaimer">
-              By subscribing you agree to our Privacy Policy.
+              {resolved.newsletterDisclaimer}
             </small>
           </div>
         </div>
