@@ -1257,6 +1257,444 @@
         "instructions": "",
         "rows": 3,
         "new_lines": ""
+      },
+      {
+        "key": "field_tab_about_us",
+        "label": "About Us Page",
+        "name": "",
+        "type": "tab",
+        "placement": "top",
+        "endpoint": 0
+      },
+      {
+        "key": "field_about_eyebrow",
+        "label": "About Eyebrow",
+        "name": "about_eyebrow",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_hero_title_top",
+        "label": "About Hero Title Top",
+        "name": "about_hero_title_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_hero_title_emphasis",
+        "label": "About Hero Title Emphasis",
+        "name": "about_hero_title_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_hero_copy",
+        "label": "About Hero Copy",
+        "name": "about_hero_copy",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_hero_image_caption",
+        "label": "About Hero Image Caption",
+        "name": "about_hero_image_caption",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_history_heading_top",
+        "label": "History Heading Top",
+        "name": "about_history_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_history_heading_emphasis",
+        "label": "History Heading Emphasis",
+        "name": "about_history_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_history_years",
+        "label": "History Years Stat (e.g. 25)",
+        "name": "about_history_years",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_history_years_label",
+        "label": "History Years Label",
+        "name": "about_history_years_label",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_history_subheading",
+        "label": "History Subheading",
+        "name": "about_history_subheading",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_history_paragraph_1",
+        "label": "History Paragraph 1",
+        "name": "about_history_paragraph_1",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_history_paragraph_2",
+        "label": "History Paragraph 2",
+        "name": "about_history_paragraph_2",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_history_quote",
+        "label": "History Bottom Italic Quote",
+        "name": "about_history_quote",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_guides_heading",
+        "label": "What Guides Us Heading",
+        "name": "about_guides_heading",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_guide_1_title",
+        "label": "Guide 1 Title",
+        "name": "about_guide_1_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_guide_1_text",
+        "label": "Guide 1 Description",
+        "name": "about_guide_1_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_guide_2_title",
+        "label": "Guide 2 Title",
+        "name": "about_guide_2_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_guide_2_text",
+        "label": "Guide 2 Description",
+        "name": "about_guide_2_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_guide_3_title",
+        "label": "Guide 3 Title",
+        "name": "about_guide_3_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_guide_3_text",
+        "label": "Guide 3 Description",
+        "name": "about_guide_3_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_people_heading_top",
+        "label": "People Heading Top",
+        "name": "about_people_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_people_heading_emphasis",
+        "label": "People Heading Emphasis",
+        "name": "about_people_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_people_intro",
+        "label": "People Intro Paragraph",
+        "name": "about_people_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_people_subheading",
+        "label": "People Subheading",
+        "name": "about_people_subheading",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_people_body",
+        "label": "People Body Paragraph",
+        "name": "about_people_body",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_team_card_eyebrow",
+        "label": "Team Card Eyebrow",
+        "name": "about_team_card_eyebrow",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_team_card_title_top",
+        "label": "Team Card Title Top",
+        "name": "about_team_card_title_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_team_card_title_emphasis",
+        "label": "Team Card Title Emphasis",
+        "name": "about_team_card_title_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_team_card_note",
+        "label": "Team Card Note",
+        "name": "about_team_card_note",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_team_card_caption",
+        "label": "Team Card External Caption",
+        "name": "about_team_card_caption",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_credentials_heading_top",
+        "label": "Credentials Heading Top",
+        "name": "about_credentials_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_credentials_heading_emphasis",
+        "label": "Credentials Heading Emphasis",
+        "name": "about_credentials_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_credentials_intro",
+        "label": "Credentials Intro",
+        "name": "about_credentials_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_credential_1_title",
+        "label": "Credential 1 Title",
+        "name": "about_credential_1_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_credential_1_text",
+        "label": "Credential 1 Text",
+        "name": "about_credential_1_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_credential_1_footnote",
+        "label": "Credential 1 Footnote",
+        "name": "about_credential_1_footnote",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_credential_2_title",
+        "label": "Credential 2 Title",
+        "name": "about_credential_2_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_credential_2_text",
+        "label": "Credential 2 Text",
+        "name": "about_credential_2_text",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_credential_2_footnote",
+        "label": "Credential 2 Footnote",
+        "name": "about_credential_2_footnote",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partners_heading_top",
+        "label": "About Partners Heading Top",
+        "name": "about_partners_heading_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partners_heading_emphasis",
+        "label": "About Partners Heading Emphasis",
+        "name": "about_partners_heading_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partners_intro",
+        "label": "About Partners Intro",
+        "name": "about_partners_intro",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_partner_1_title",
+        "label": "About Partner 1 Title",
+        "name": "about_partner_1_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partner_1_subtitle",
+        "label": "About Partner 1 Subtitle",
+        "name": "about_partner_1_subtitle",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partner_2_title",
+        "label": "About Partner 2 Title",
+        "name": "about_partner_2_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partner_2_subtitle",
+        "label": "About Partner 2 Subtitle",
+        "name": "about_partner_2_subtitle",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partner_3_title",
+        "label": "About Partner 3 Title",
+        "name": "about_partner_3_title",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_partner_3_subtitle",
+        "label": "About Partner 3 Subtitle",
+        "name": "about_partner_3_subtitle",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_cta_title_top",
+        "label": "About CTA Title Top",
+        "name": "about_cta_title_top",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_cta_title_emphasis",
+        "label": "About CTA Title Emphasis",
+        "name": "about_cta_title_emphasis",
+        "type": "text",
+        "instructions": "",
+        "required": 0
+      },
+      {
+        "key": "field_about_cta_copy",
+        "label": "About CTA Copy",
+        "name": "about_cta_copy",
+        "type": "textarea",
+        "instructions": "",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
+        "key": "field_about_cta_button",
+        "label": "About CTA Button Label",
+        "name": "about_cta_button",
+        "type": "text",
+        "instructions": "",
+        "required": 0
       }
     ],
     "location": [

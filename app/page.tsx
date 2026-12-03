@@ -133,19 +133,7 @@ function HomeView({
               <Image
                 src="/images/building.jpg"
                 alt={content.services.imageAlt}
-                width={808}
-                height={608}
-                unoptimized
-                style={{
-                  bottom: "auto",
-                  height: "136.94%",
-                  left: "-56.52%",
-                  maxWidth: "none",
-                  objectFit: "fill",
-                  right: "auto",
-                  top: "-34.01%",
-                  width: "159.68%",
-                }}
+                fill
                 sizes="(max-width: 760px) 100vw, 65vw"
               />
             </div>

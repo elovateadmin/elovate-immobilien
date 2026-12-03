@@ -233,6 +233,47 @@ export type HomeContentData = {
     closeNavLabel: string;
     selectedLanguagePrefix: string;
   };
+  about: {
+    eyebrow: string;
+    heroTitleTop: string;
+    heroTitleEmphasis: string;
+    heroCopy: string;
+    heroImageAlt: string;
+    heroImageCaption: string;
+    historyHeadingTop: string;
+    historyHeadingEmphasis: string;
+    historyYears: string;
+    historyYearsLabel: string;
+    historySubheading: string;
+    historyParagraph1: string;
+    historyParagraph2: string;
+    historyQuote: string;
+    guidesHeading: string;
+    guides: Array<{ title: string; text: string }>;
+    peopleHeadingTop: string;
+    peopleHeadingEmphasis: string;
+    peopleIntro: string;
+    peopleSubheading: string;
+    peopleBody: string;
+    teamCardEyebrow: string;
+    teamCardTitleTop: string;
+    teamCardTitleEmphasis: string;
+    teamCardNote: string;
+    teamCardCaption: string;
+    credentialsHeadingTop: string;
+    credentialsHeadingEmphasis: string;
+    credentialsIntro: string;
+    credentials: Array<{ title: string; text: string; footnote: string }>;
+    partnersHeadingTop: string;
+    partnersHeadingEmphasis: string;
+    partnersIntro: string;
+    partnerCards: Array<{ title: string; subtitle: string }>;
+    ctaTitleTop: string;
+    ctaTitleEmphasis: string;
+    ctaCopy: string;
+    ctaButton: string;
+    loadingAbout: string;
+  };
 };
 
 const EN_CONTENT: HomeContentData = {
@@ -600,6 +641,94 @@ const EN_CONTENT: HomeContentData = {
     openNavLabel: "Open navigation",
     closeNavLabel: "Close navigation",
     selectedLanguagePrefix: "Selected language:",
+  },
+  about: {
+    eyebrow: "HOME / ABOUT US",
+    heroTitleTop: "25 years of perspective.",
+    heroTitleEmphasis: "A lasting commitment.",
+    heroCopy:
+      "With a long-standing record in property management, we combine deep experience, personal service, and responsible decisions for lasting value.",
+    heroImageAlt: "Contemporary architectural residential property at dusk",
+    heroImageCaption:
+      "Elovate Immobilien · built on 25 years of real estate insight.",
+    historyHeadingTop: "Our history",
+    historyHeadingEmphasis: "Built on experience. Focused on tomorrow.",
+    historyYears: "25",
+    historyYearsLabel: "Years of perspective",
+    historySubheading: "A legacy of looking ahead",
+    historyParagraph1:
+      "For 25 years, the real estate environment has changed, while one thing has remained constant: properties perform best when they are cared for with clarity, personal responsibility, and a long-term horizon.",
+    historyParagraph2:
+      "That perspective still guides the way we care for buildings, support owners, and work with residents today. We bring continuity to day-to-day management while keeping an eye on the opportunities ahead.",
+    historyQuote: "Experience that informs every decision.",
+    guidesHeading: "What guides us",
+    guides: [
+      {
+        title: "Personal responsibility",
+        text: "We take ownership of every detail, ensuring clear communication and reliable follow-through.",
+      },
+      {
+        title: "Clarity at every step",
+        text: "Transparent reporting, structured processes, and dependable oversight give you confidence.",
+      },
+      {
+        title: "Long-term thinking",
+        text: "Thoughtful maintenance and strategic care protect your asset and build lasting value.",
+      },
+    ],
+    peopleHeadingTop: "People behind the properties",
+    peopleHeadingEmphasis: "Personal service starts with people.",
+    peopleIntro:
+      "Property management is a people business. Our approach is built on regular interaction, clear accountability, and a team that cares as much about the building as the people inside it.",
+    peopleSubheading: "Meet the team",
+    peopleBody:
+      "The people behind our work bring experience across operations, technical oversight, administration, and resident service—working together under one roof.",
+    teamCardEyebrow: "TEAM SPOTLIGHT",
+    teamCardTitleTop: "A space for",
+    teamCardTitleEmphasis: "the real team.",
+    teamCardNote:
+      "Dedicated specialists across property care, maintenance, and owner support.",
+    teamCardCaption:
+      "Team portraits and leadership profiles can be integrated cleanly via WordPress.",
+    credentialsHeadingTop: "Credentials & memberships",
+    credentialsHeadingEmphasis: "Trust, with the details to support it.",
+    credentialsIntro:
+      "Our standards are backed by recognised qualifications, structured processes, and professional affiliations.",
+    credentials: [
+      {
+        title: "Certifications",
+        text: "Qualified management and continuing professional education ensure compliance with current residential and commercial standards.",
+        footnote: "Confirmed in final documentation",
+      },
+      {
+        title: "Professional memberships",
+        text: "Active participation in regional and national industry associations keeps our standards aligned with evolving best practices.",
+        footnote: "Confirmed in final documentation",
+      },
+    ],
+    partnersHeadingTop: "Partnership",
+    partnersHeadingEmphasis: "Our partners",
+    partnersIntro:
+      "A curated network of specialists across energy, building services, and property operations—working together for long-term performance.",
+    partnerCards: [
+      {
+        title: "Energy & efficiency",
+        subtitle: "Building consumption & retrofit specialists",
+      },
+      {
+        title: "Building services",
+        subtitle: "Technical oversight & preventative upkeep",
+      },
+      {
+        title: "Property operations",
+        subtitle: "Legal, insurance & administrative support",
+      },
+    ],
+    ctaTitleTop: "Let’s look ahead,",
+    ctaTitleEmphasis: "together.",
+    ctaCopy: "Talk to our team about your property or upcoming plans.",
+    ctaButton: "Contact us",
+    loadingAbout: "Loading about us...",
   },
 };
 
@@ -973,6 +1102,94 @@ const DE_CONTENT: HomeContentData = {
     openNavLabel: "Navigation öffnen",
     closeNavLabel: "Navigation schließen",
     selectedLanguagePrefix: "Ausgewählte Sprache:",
+  },
+  about: {
+    eyebrow: "STARTSEITE / ÜBER UNS",
+    heroTitleTop: "25 Jahre Perspektive.",
+    heroTitleEmphasis: "Ein bleibendes Versprechen.",
+    heroCopy:
+      "Mit langjähriger Erfahrung in der Immobilienverwaltung verbinden wir fundierte Expertise, persönlichen Service und verantwortungsvolle Entscheidungen für nachhaltige Werte.",
+    heroImageAlt: "Moderne Wohnarchitektur in der Abenddämmerung",
+    heroImageCaption:
+      "Elovate Immobilien · aufgebaut auf 25 Jahren Immobilienexpertise.",
+    historyHeadingTop: "Unsere Geschichte",
+    historyHeadingEmphasis: "Aus Erfahrung gewachsen. Auf morgen ausgerichtet.",
+    historyYears: "25",
+    historyYearsLabel: "Jahre Perspektive",
+    historySubheading: "Mit Weitblick gewachsen",
+    historyParagraph1:
+      "In 25 Jahren hat sich das Immobilienumfeld stetig gewandelt, doch eines ist gleich geblieben: Immobilien entwickeln sich dann am besten, wenn sie mit Klarheit, persönlicher Verantwortung und langfristigem Horizont betreut werden.",
+    historyParagraph2:
+      "Genau diese Haltung prägt bis heute unsere tägliche Arbeit für Gebäude, Eigentümer und Bewohner. Wir sichern Kontinuität im Alltag und behalten zugleich zukünftige Potenziale im Blick.",
+    historyQuote: "Erfahrung, die jede Entscheidung trägt.",
+    guidesHeading: "Was uns leitet",
+    guides: [
+      {
+        title: "Persönliche Verantwortung",
+        text: "Wir übernehmen Verantwortung bis ins Detail – mit klarer Kommunikation und verlässlicher Umsetzung.",
+      },
+      {
+        title: "Klarheit in jedem Schritt",
+        text: "Transparente Berichte, strukturierte Prozesse und verlässliche Kontrolle schaffen Sicherheit.",
+      },
+      {
+        title: "Langfristiges Denken",
+        text: "Vorausschauende Instandhaltung und strategische Pflege schützen Ihre Substanz und steigern dauerhaft den Wert.",
+      },
+    ],
+    peopleHeadingTop: "Menschen hinter den Immobilien",
+    peopleHeadingEmphasis: "Persönlicher Service beginnt mit Menschen.",
+    peopleIntro:
+      "Immobilienverwaltung ist Vertrauenssache. Unser Ansatz basiert auf regelmäßigem Austausch, klarer Zuständigkeit und einem Team, dem Gebäude und Bewohner gleichermaßen am Herzen liegen.",
+    peopleSubheading: "Unser Team",
+    peopleBody:
+      "Hinter unserer Arbeit stehen Spezialisten aus operativem Management, technischer Betreuung, Buchhaltung und Mieterservice – Hand in Hand unter einem Dach.",
+    teamCardEyebrow: "TEAM-EINBLICK",
+    teamCardTitleTop: "Ein Platz für",
+    teamCardTitleEmphasis: "das echte Team.",
+    teamCardNote:
+      "Engagierte Fachleute für Objektbetreuung, Instandhaltung und Eigentümerservice.",
+    teamCardCaption:
+      "Teamporträts und Führungsprofile lassen sich direkt über WordPress pflegen.",
+    credentialsHeadingTop: "Qualifikationen & Mitgliedschaften",
+    credentialsHeadingEmphasis: "Vertrauen mit belastbarer Basis.",
+    credentialsIntro:
+      "Unsere Standards stützen sich auf anerkannte Qualifikationen, strukturierte Abläufe und fachliche Mitgliedschaften.",
+    credentials: [
+      {
+        title: "Zertifizierungen",
+        text: "Qualifizierte Verwaltung und gesetzlich verankerte Weiterbildung sichern höchste Standards im Wohn- und Gewerbebereich.",
+        footnote: "Bestätigung in den finalen Unterlagen",
+      },
+      {
+        title: "Mitgliedschaften in Fachverbänden",
+        text: "Die aktive Einbindung in regionale und bundesweite Branchenverbände hält unsere Prozesse auf dem neuesten Stand.",
+        footnote: "Bestätigung in den finalen Unterlagen",
+      },
+    ],
+    partnersHeadingTop: "Partnerschaften",
+    partnersHeadingEmphasis: "Unsere Partner",
+    partnersIntro:
+      "Ein kuratiertes Netzwerk aus Spezialisten für Energie, Gebäudetechnik und Immobilienbetrieb – gemeinsam für langfristige Performance.",
+    partnerCards: [
+      {
+        title: "Energie & Effizienz",
+        subtitle: "Spezialisten für Verbrauch & Sanierung",
+      },
+      {
+        title: "Gebäudetechnik",
+        subtitle: "Technische Überwachung & Prävention",
+      },
+      {
+        title: "Objektbetrieb",
+        subtitle: "Rechtliche, versicherungs- & verwaltungsnahe Partner",
+      },
+    ],
+    ctaTitleTop: "Blicken wir nach vorn,",
+    ctaTitleEmphasis: "gemeinsam.",
+    ctaCopy: "Sprechen Sie mit unserem Team über Ihre Immobilie oder nächste Schritte.",
+    ctaButton: "Kontakt aufnehmen",
+    loadingAbout: "Über uns wird geladen...",
   },
 };
 

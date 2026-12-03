@@ -628,45 +628,203 @@ function mergeAcfIntoHomeContent(
   );
   content.blog.heroCopy = str("blog_hero_copy", content.blog.heroCopy);
 
+  // About us overrides
+  content.about.eyebrow = str("about_eyebrow", content.about.eyebrow);
+  content.about.heroTitleTop = str("about_hero_title_top", content.about.heroTitleTop);
+  content.about.heroTitleEmphasis = str(
+    "about_hero_title_emphasis",
+    content.about.heroTitleEmphasis,
+  );
+  content.about.heroCopy = str("about_hero_copy", content.about.heroCopy);
+  content.about.heroImageCaption = str(
+    "about_hero_image_caption",
+    content.about.heroImageCaption,
+  );
+  content.about.historyHeadingTop = str(
+    "about_history_heading_top",
+    content.about.historyHeadingTop,
+  );
+  content.about.historyHeadingEmphasis = str(
+    "about_history_heading_emphasis",
+    content.about.historyHeadingEmphasis,
+  );
+  content.about.historyYears = str(
+    "about_history_years",
+    content.about.historyYears,
+  );
+  content.about.historyYearsLabel = str(
+    "about_history_years_label",
+    content.about.historyYearsLabel,
+  );
+  content.about.historySubheading = str(
+    "about_history_subheading",
+    content.about.historySubheading,
+  );
+  content.about.historyParagraph1 = str(
+    "about_history_paragraph_1",
+    content.about.historyParagraph1,
+  );
+  content.about.historyParagraph2 = str(
+    "about_history_paragraph_2",
+    content.about.historyParagraph2,
+  );
+  content.about.historyQuote = str(
+    "about_history_quote",
+    content.about.historyQuote,
+  );
+  content.about.guidesHeading = str(
+    "about_guides_heading",
+    content.about.guidesHeading,
+  );
+  content.about.guides = content.about.guides.map((item, idx) => ({
+    title: str(`about_guide_${idx + 1}_title`, item.title),
+    text: str(`about_guide_${idx + 1}_text`, item.text),
+  }));
+  content.about.peopleHeadingTop = str(
+    "about_people_heading_top",
+    content.about.peopleHeadingTop,
+  );
+  content.about.peopleHeadingEmphasis = str(
+    "about_people_heading_emphasis",
+    content.about.peopleHeadingEmphasis,
+  );
+  content.about.peopleIntro = str(
+    "about_people_intro",
+    content.about.peopleIntro,
+  );
+  content.about.peopleSubheading = str(
+    "about_people_subheading",
+    content.about.peopleSubheading,
+  );
+  content.about.peopleBody = str("about_people_body", content.about.peopleBody);
+  content.about.teamCardEyebrow = str(
+    "about_team_card_eyebrow",
+    content.about.teamCardEyebrow,
+  );
+  content.about.teamCardTitleTop = str(
+    "about_team_card_title_top",
+    content.about.teamCardTitleTop,
+  );
+  content.about.teamCardTitleEmphasis = str(
+    "about_team_card_title_emphasis",
+    content.about.teamCardTitleEmphasis,
+  );
+  content.about.teamCardNote = str(
+    "about_team_card_note",
+    content.about.teamCardNote,
+  );
+  content.about.teamCardCaption = str(
+    "about_team_card_caption",
+    content.about.teamCardCaption,
+  );
+  content.about.credentialsHeadingTop = str(
+    "about_credentials_heading_top",
+    content.about.credentialsHeadingTop,
+  );
+  content.about.credentialsHeadingEmphasis = str(
+    "about_credentials_heading_emphasis",
+    content.about.credentialsHeadingEmphasis,
+  );
+  content.about.credentialsIntro = str(
+    "about_credentials_intro",
+    content.about.credentialsIntro,
+  );
+  content.about.credentials = content.about.credentials.map((item, idx) => ({
+    title: str(`about_credential_${idx + 1}_title`, item.title),
+    text: str(`about_credential_${idx + 1}_text`, item.text),
+    footnote: str(`about_credential_${idx + 1}_footnote`, item.footnote),
+  }));
+  content.about.partnersHeadingTop = str(
+    "about_partners_heading_top",
+    content.about.partnersHeadingTop,
+  );
+  content.about.partnersHeadingEmphasis = str(
+    "about_partners_heading_emphasis",
+    content.about.partnersHeadingEmphasis,
+  );
+  content.about.partnersIntro = str(
+    "about_partners_intro",
+    content.about.partnersIntro,
+  );
+  content.about.partnerCards = content.about.partnerCards.map((item, idx) => ({
+    title: str(`about_partner_${idx + 1}_title`, item.title),
+    subtitle: str(`about_partner_${idx + 1}_subtitle`, item.subtitle),
+  }));
+  content.about.ctaTitleTop = str("about_cta_title_top", content.about.ctaTitleTop);
+  content.about.ctaTitleEmphasis = str(
+    "about_cta_title_emphasis",
+    content.about.ctaTitleEmphasis,
+  );
+  content.about.ctaCopy = str("about_cta_copy", content.about.ctaCopy);
+  content.about.ctaButton = str("about_cta_button", content.about.ctaButton);
+
   return content;
 }
 
-function pickHomePageAcf(
+function pickPageAcfBySlugs(
   restPages: WpRestItem[],
   locale: Locale,
+  enSlugs: string[],
+  deSlugs: string[],
 ): Record<string, unknown> | null {
   const candidates = restPages.filter(
     (p) => p.acf && !Array.isArray(p.acf) && Object.keys(p.acf).length > 0,
   );
   if (candidates.length === 0) return null;
 
-  const isGermanSlug = (s: string) =>
-    ["home-de", "startseite", "inicio-de"].includes(s.toLowerCase());
-  const isEnglishSlug = (s: string) =>
-    ["home", "home-en", "front-page"].includes(s.toLowerCase());
+  const isGermanSlug = (s: string) => deSlugs.includes(s.toLowerCase());
+  const isEnglishSlug = (s: string) => enSlugs.includes(s.toLowerCase());
 
   if (locale === "de") {
     const exactDe =
-      candidates.find((p) => p.lang?.toLowerCase().startsWith("de")) ??
+      candidates.find((p) => p.lang?.toLowerCase().startsWith("de") && isGermanSlug(p.slug)) ??
       candidates.find((p) => isGermanSlug(p.slug)) ??
-      candidates.find((p) => p.link && /\/de(\/|$)/i.test(p.link));
+      candidates.find(
+        (p) =>
+          p.lang?.toLowerCase().startsWith("de") &&
+          p.link &&
+          deSlugs.some((slug) => p.link!.toLowerCase().includes(`/${slug}`)),
+      );
     if (exactDe) return exactDe.acf as Record<string, unknown>;
   } else {
     const exactEn =
       candidates.find(
-        (p) =>
-          p.lang?.toLowerCase().startsWith("en") &&
-          isEnglishSlug(p.slug),
-      ) ??
-      candidates.find((p) => isEnglishSlug(p.slug)) ??
-      candidates.find((p) => p.lang?.toLowerCase().startsWith("en"));
+        (p) => p.lang?.toLowerCase().startsWith("en") && isEnglishSlug(p.slug),
+      ) ?? candidates.find((p) => isEnglishSlug(p.slug));
     if (exactEn) return exactEn.acf as Record<string, unknown>;
   }
 
-  // Fallback to single bilingual home page using _en / _de suffixed ACF keys
-  const sharedHome =
-    candidates.find((p) => isEnglishSlug(p.slug)) ?? candidates[0];
-  return sharedHome ? (sharedHome.acf as Record<string, unknown>) : null;
+  const shared = candidates.find((p) => isEnglishSlug(p.slug));
+  return shared ? (shared.acf as Record<string, unknown>) : null;
+}
+
+function pickHomePageAcf(
+  restPages: WpRestItem[],
+  locale: Locale,
+): Record<string, unknown> | null {
+  const specific = pickPageAcfBySlugs(
+    restPages,
+    locale,
+    ["home", "home-en", "front-page"],
+    ["home-de", "startseite", "inicio-de"],
+  );
+  if (specific) return specific;
+
+  const candidates = restPages.filter(
+    (p) => p.acf && !Array.isArray(p.acf) && Object.keys(p.acf).length > 0,
+  );
+  if (candidates.length === 0) return null;
+
+  if (locale === "de") {
+    const byLang = candidates.find(
+      (p) =>
+        p.lang?.toLowerCase().startsWith("de") ||
+        (p.link && /\/de(\/|$)/i.test(p.link)),
+    );
+    if (byLang) return byLang.acf as Record<string, unknown>;
+  }
+
+  return (candidates[0].acf as Record<string, unknown>) ?? null;
 }
 
 function mapTranslationsMap(
@@ -872,7 +1030,17 @@ export const getHomeWordPressData = cache(
       const safeRestPosts = Array.isArray(restPosts) ? restPosts : [];
 
       const homeAcf = pickHomePageAcf(safeRestPages, activeLocale);
-      const content = mergeAcfIntoHomeContent(homeAcf, activeLocale);
+      const aboutAcf = pickPageAcfBySlugs(
+        safeRestPages,
+        activeLocale,
+        ["about", "about-us"],
+        ["about-de", "ueber-uns", "uber-uns"],
+      );
+      const mergedAcf =
+        homeAcf || aboutAcf
+          ? { ...(homeAcf ?? {}), ...(aboutAcf ?? {}) }
+          : null;
+      const content = mergeAcfIntoHomeContent(mergedAcf, activeLocale);
 
       const wpUrl = gs?.url || restRoot?.url || WP_BASE_URL;
       const acfSiteTitle = homeAcf

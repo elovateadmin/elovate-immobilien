@@ -47,14 +47,14 @@ export const DEFAULT_SITE_DESCRIPTION =
 export function getDefaultHeaderLinks(locale: Locale = DEFAULT_LOCALE): NavLinkItem[] {
   if (locale === "de") {
     return [
-      { label: "Über uns", href: "/#numbers" },
+      { label: "Über uns", href: "/about" },
       { label: "Unsere Gebäude", href: "/#properties" },
       { label: "Blog", href: "/posts" },
       { label: "Kontakt", href: "/#contact" },
     ];
   }
   return [
-    { label: "About us", href: "/#numbers" },
+    { label: "About us", href: "/about" },
     { label: "Our Buildings", href: "/#properties" },
     { label: "Blog", href: "/posts" },
     { label: "Contact us", href: "/#contact" },

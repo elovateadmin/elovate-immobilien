@@ -38,7 +38,7 @@ export function HomeMotion() {
 
     const targets = [
       ...page.querySelectorAll<HTMLElement>(
-        ".home-header, .home-hero-copy, .home-scroll-cue, .home-section-heading, .home-metric, .home-service-feature, .home-process-card, .home-property, .home-properties-bottom, .home-partner-carousel, .home-testimonial, .home-case-study, .home-sustainability-grid, .home-faq-list details, .home-contact-grid, .home-footer-top, .home-footer-bottom",
+        ".home-header, .home-hero-copy, .home-scroll-cue, .home-section-heading, .home-metric, .home-service-feature, .home-process-card, .home-property, .home-properties-bottom, .home-partner-carousel, .home-testimonial, .home-case-study, .home-sustainability-grid, .home-faq-list details, .home-contact-grid, .home-footer-top, .home-footer-bottom, .about-hero-media, .about-history-grid, .about-pillar, .about-people-grid, .about-credential-card, .about-partner-card, .about-cta-band",
       ),
     ];
 
@@ -182,8 +182,14 @@ export function HomeHeader({
         >
           {links.map(({ label, href, target }) => {
             const isActive =
-              active === label || (active === "Blog" && href === "/posts");
+              active === label ||
+              (active === "Blog" && href === "/posts") ||
+              (active === "About us" &&
+                (href === "/about" ||
+                  label.toLowerCase().includes("about") ||
+                  label.toLowerCase().includes("über")));
             const isInternalRoute =
+              href.startsWith("/about") ||
               href.startsWith("/posts") ||
               href.startsWith("/pages") ||
               href === "/";
