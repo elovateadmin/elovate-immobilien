@@ -348,10 +348,12 @@ export function ServiceSelector({
   options = defaultServiceOptions,
   ctaLabel = "Get consultation",
   ariaLabel = "Our services",
+  locale,
 }: {
   options?: HomeServiceOption[];
   ctaLabel?: string;
   ariaLabel?: string;
+  locale: Locale;
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const safeOptions = options.length > 0 ? options : defaultServiceOptions;
@@ -367,7 +369,7 @@ export function ServiceSelector({
         default="none"
       >
         <div className="home-service-copy" aria-live="polite">
-          <h3>{selectedService.title}</h3>
+          <h3 lang={locale}>{selectedService.title}</h3>
           <p>{selectedService.description}</p>
           <a className="home-button home-button-outline" href="#contact">
             {ctaLabel}

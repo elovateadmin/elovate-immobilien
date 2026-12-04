@@ -128,6 +128,7 @@ function HomeView({
               options={content.services.options}
               ctaLabel={content.services.ctaLabel}
               ariaLabel={content.services.selectorAriaLabel}
+              locale={locale}
             />
             <div className="home-service-photo">
               <Image

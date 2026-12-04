@@ -1077,7 +1077,7 @@ html:has(.home-page) {
 .home-hero-heading h1 {
   color: #f6f8ff;
   flex: 1 1 60%;
-  font-size: clamp(44px, 4vw, 56px);
+  font-size: clamp(40px, 3.4vw, 48px);
   font-weight: 500;
   line-height: 1.18;
   max-width: 700px;
@@ -1349,7 +1349,7 @@ html:has(.home-page) {
 
 .home-service-panel h3 {
   color: var(--home-blue);
-  font-size: 36px;
+  font-size: clamp(24px, 2.1vw, 30px);
   font-weight: 500;
   line-height: 1.1;
 }
@@ -2381,10 +2381,6 @@ html:has(.home-page) {
 }
 
 @media (min-width: 1051px) and (max-width: 1360px) {
-  .home-hero-heading h1 {
-    font-size: 48px;
-  }
-
   .home-hero-heading h1 em {
     padding-left: 13vw;
   }
@@ -2541,6 +2537,7 @@ html:has(.home-page) {
 
   .home-section {
     padding-block: 52px;
+    scroll-margin-top: 82px;
   }
 
   .home-heading-split {
@@ -2580,18 +2577,25 @@ html:has(.home-page) {
   }
 
   .home-service-feature {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 36px;
   }
 
   .home-service-panel {
     gap: 44px;
     min-height: auto;
+    min-width: 0;
     padding: 26px;
   }
 
+  .home-service-copy {
+    min-width: 0;
+  }
+
   .home-service-panel h3 {
-    font-size: 31px;
+    font-size: clamp(21px, 6.6vw, 30px);
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 
   .home-service-photo {
