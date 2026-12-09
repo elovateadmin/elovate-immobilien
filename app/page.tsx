@@ -11,7 +11,6 @@ import {
   Maximize,
 } from "lucide-react";
 import {
-  ContactForm,
   HomeHeader,
   HomeMotion,
   PartnerCarousel,
@@ -67,7 +66,7 @@ function HomeView({
           <div className="home-button-row">
             <a
               className="home-button home-button-light"
-              href={content.hero.primaryCtaHref || "#contact"}
+              href={content.hero.primaryCtaHref || "/contact"}
             >
               {content.hero.primaryCta}
             </a>
@@ -460,49 +459,52 @@ function HomeView({
             <p>{content.contact.disclaimer}</p>
           </div>
           <div className="home-contact-grid">
-            <ContactForm copy={content.contact.form} />
             <aside className="home-contact-details">
               <h3>{content.contact.detailsTitle}</h3>
-              <dl>
-                <div>
-                  <dt>{content.contact.phoneLabel}</dt>
-                  <dd>{content.contact.phoneValue}</dd>
+              <div className="home-contact-details-grid">
+                <dl>
+                  <div>
+                    <dt>{content.contact.phoneLabel}</dt>
+                    <dd>{content.contact.phoneValue}</dd>
+                  </div>
+                  <div>
+                    <dt>{content.contact.emailLabel}</dt>
+                    <dd>
+                      <a href={`mailto:${content.contact.emailValue}`}>
+                        {content.contact.emailValue}
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{content.contact.addressLabel}</dt>
+                    <dd>
+                      {content.contact.addressLine1}
+                      <span>{content.contact.addressLine2}</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{content.contact.hoursLabel}</dt>
+                    <dd>{content.contact.hoursValue}</dd>
+                  </div>
+                </dl>
+                <div className="home-contact-map-column">
+                  <div className="home-map">
+                    <Image
+                      src="/images/area-map.png"
+                      alt={content.contact.mapAlt}
+                      fill
+                      sizes="(max-width: 760px) 100vw, 50vw"
+                    />
+                  </div>
+                  <div className="home-emergency">
+                    <h4>{content.contact.emergencyTitle}</h4>
+                    <p>{content.contact.emergencyDescription}</p>
+                    <strong>
+                      {content.contact.emergencyNumberPrefix}{" "}
+                      {content.contact.emergencyNumberValue}
+                    </strong>
+                  </div>
                 </div>
-                <div>
-                  <dt>{content.contact.emailLabel}</dt>
-                  <dd>
-                    <a href={`mailto:${content.contact.emailValue}`}>
-                      {content.contact.emailValue}
-                    </a>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{content.contact.addressLabel}</dt>
-                  <dd>
-                    {content.contact.addressLine1}
-                    <span>{content.contact.addressLine2}</span>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{content.contact.hoursLabel}</dt>
-                  <dd>{content.contact.hoursValue}</dd>
-                </div>
-              </dl>
-              <div className="home-map">
-                <Image
-                  src="/images/area-map.png"
-                  alt={content.contact.mapAlt}
-                  fill
-                  sizes="(max-width: 760px) 100vw, 50vw"
-                />
-              </div>
-              <div className="home-emergency">
-                <h4>{content.contact.emergencyTitle}</h4>
-                <p>{content.contact.emergencyDescription}</p>
-                <strong>
-                  {content.contact.emergencyNumberPrefix}{" "}
-                  {content.contact.emergencyNumberValue}
-                </strong>
               </div>
             </aside>
           </div>

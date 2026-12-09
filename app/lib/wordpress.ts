@@ -2,6 +2,7 @@ import { gql } from "@apollo/client";
 import { cacheLife } from "next/cache";
 import { cache } from "react";
 import { client } from "./apollo-client";
+import { WP_BASE_URL } from "./wordpress-config";
 import {
   DEFAULT_LOCALE,
   getDefaultHomeContent,
@@ -35,7 +36,7 @@ export {
   getDefaultSiteData,
 };
 
-export const WP_BASE_URL = "http://elovate-immobilien.local";
+export { WP_BASE_URL };
 
 function isNextPrerenderControlFlowError(
   error: unknown,

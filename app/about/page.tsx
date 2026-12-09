@@ -265,7 +265,7 @@ function AboutView({
                 <p>{about.ctaCopy}</p>
               </div>
               <Link
-                href="/#contact"
+                href="/contact"
                 className="home-button home-button-primary about-cta-button"
               >
                 {about.ctaButton}

@@ -49,13 +49,13 @@ export function getDefaultHeaderLinks(locale: Locale = DEFAULT_LOCALE): NavLinkI
     return [
       { label: "Über uns", href: "/about" },
       { label: "Blog", href: "/posts" },
-      { label: "Kontakt", href: "/#contact" },
+      { label: "Kontakt", href: "/contact" },
     ];
   }
   return [
     { label: "About us", href: "/about" },
     { label: "Blog", href: "/posts" },
-    { label: "Contact us", href: "/#contact" },
+    { label: "Contact us", href: "/contact" },
   ];
 }
 

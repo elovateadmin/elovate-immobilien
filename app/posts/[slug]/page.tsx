@@ -160,7 +160,7 @@ async function PostContent({
             <div className="single-cta-box">
               <h3>{blogCopy.ctaTitle}</h3>
               <p>{blogCopy.ctaCopy}</p>
-              <Link href="/#contact" className="single-cta-link">
+              <Link href="/contact" className="single-cta-link">
                 {blogCopy.ctaLink} <span aria-hidden="true">→</span>
               </Link>
             </div>

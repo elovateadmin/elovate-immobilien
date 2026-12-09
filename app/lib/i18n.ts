@@ -56,21 +56,50 @@ export type HomeFaqItem = {
   answer: string;
 };
 
+export type HomeContactCountryCode = {
+  label: string;
+  value: string;
+};
+
 export type HomeContactFormCopy = {
   title: string;
-  profileLegend: string;
-  profiles: string[];
+  personalInformationLegend: string;
+  firstNameLabel: string;
+  familyNameLabel: string;
+  countryCodeLabel: string;
+  countryCodes: HomeContactCountryCode[];
+  phoneNumberLabel: string;
+  emailLabel: string;
+  iamLabel: string;
+  iamPlaceholder: string;
+  iamOptions: string[];
+  propertyDetailsLegend: string;
+  streetLabel: string;
+  houseNumberLabel: string;
+  postalCodeLabel: string;
+  questionLabel: string;
+  questionPlaceholder: string;
+  questionOptions: string[];
   propertyTypeLabel: string;
   propertyTypePlaceholder: string;
   propertyTypes: string[];
-  unitsLabel: string;
-  unitsPlaceholder: string;
+  numberOfUnitsLegend: string;
+  apartmentsLabel: string;
+  commercialUnitsLabel: string;
+  parkingSpacesLabel: string;
+  gardensLabel: string;
   cityLabel: string;
-  cityPlaceholder: string;
+  heritageProtectedLabel: string;
+  yesLabel: string;
+  noLabel: string;
+  expectedStartLabel: string;
+  concernsLabel: string;
+  concernsPlaceholder: string;
   consentText: string;
   submitLabel: string;
-  submittedLabel: string;
-  submittedMessage: string;
+  submittingLabel: string;
+  submissionSuccessMessage: string;
+  submissionErrorMessage: string;
 };
 
 export type HomeContentData = {
@@ -167,6 +196,7 @@ export type HomeContentData = {
     headingTop: string;
     headingEmphasis: string;
     disclaimer: string;
+    formIntro: string;
     detailsTitle: string;
     phoneLabel: string;
     phoneValue: string;
@@ -527,7 +557,7 @@ const EN_CONTENT: HomeContentData = {
       {
         question: "Can I request a custom service proposal for my portfolio?",
         answer:
-          "Yes. Use the form below to tell us about your property and the service scope you need.",
+          "Yes. Use the Contact Us page to tell us about your property and the service scope you need.",
       },
       {
         question:
@@ -556,6 +586,8 @@ const EN_CONTENT: HomeContentData = {
     headingEmphasis: "Get in touch",
     disclaimer:
       "Placeholder contact details for illustration only. Actual contact information, business hours, and emergency support channels are confirmed separately.",
+    formIntro:
+      "Tell us about your property and what you need. Our team will review your enquiry and get back to you.",
     detailsTitle: "Contact details",
     phoneLabel: "Phone",
     phoneValue: "[Phone number]",
@@ -574,20 +606,62 @@ const EN_CONTENT: HomeContentData = {
     emergencyNumberValue: "[Emergency number]",
     form: {
       title: "Request a proposal",
-      profileLegend: "Profile",
-      profiles: ["Property Owner", "WEG", "Tenant"],
+      personalInformationLegend: "Personal information *",
+      firstNameLabel: "First name",
+      familyNameLabel: "Family name",
+      countryCodeLabel: "Country code",
+      countryCodes: [
+        { label: "Germany (+49)", value: "+49" },
+        { label: "Austria (+43)", value: "+43" },
+        { label: "Switzerland (+41)", value: "+41" },
+        { label: "United Kingdom (+44)", value: "+44" },
+        { label: "United States (+1)", value: "+1" },
+      ],
+      phoneNumberLabel: "Phone number",
+      emailLabel: "Email",
+      iamLabel: "I am...",
+      iamPlaceholder: "Choose an option",
+      iamOptions: [
+        "Property owner",
+        "Property manager",
+        "Tenant",
+        "Other",
+      ],
+      propertyDetailsLegend: "Property details *",
+      streetLabel: "Street",
+      houseNumberLabel: "House number",
+      postalCodeLabel: "Post code",
+      questionLabel: "Question for...",
+      questionPlaceholder: "Choose an option",
+      questionOptions: [
+        "Property management",
+        "Request a proposal",
+        "General enquiry",
+        "Other",
+      ],
       propertyTypeLabel: "Property Type",
       propertyTypePlaceholder: "Select property type",
       propertyTypes: ["Residential", "Commercial", "Mixed-use"],
-      unitsLabel: "Number of Units",
-      unitsPlaceholder: "Enter number of units",
+      numberOfUnitsLegend: "Number of units",
+      apartmentsLabel: "Number of apartments",
+      commercialUnitsLabel: "Number of commercial units",
+      parkingSpacesLabel: "Number of parking spaces / underground garage (UG)",
+      gardensLabel: "Number of gardens",
       cityLabel: "City",
-      cityPlaceholder: "Enter city",
+      heritageProtectedLabel: "Heritage-protected *",
+      yesLabel: "Yes",
+      noLabel: "No",
+      expectedStartLabel: "Expected start of administration",
+      concernsLabel: "Requests / concerns / special features",
+      concernsPlaceholder: "Tell us more...",
       consentText:
         "I agree to be contacted about the proposal and understand that actual costs and timelines are confirmed during review.",
       submitLabel: "Submit proposal request",
-      submittedLabel: "Request received",
-      submittedMessage: "Thank you. Our team will be in touch.",
+      submittingLabel: "Sending...",
+      submissionSuccessMessage:
+        "Thank you. Your proposal request has been sent.",
+      submissionErrorMessage:
+        "We could not confirm your request. Please try again or contact us directly.",
     },
   },
   blog: {
@@ -988,7 +1062,7 @@ const DE_CONTENT: HomeContentData = {
         question:
           "Kann ich ein individuelles Leistungspaket für mein Portfolio anfragen?",
         answer:
-          "Ja. Nutzen Sie einfach das Anfrageformular unten und beschreiben Sie kurz Ihr Objekt sowie den gewünschten Betreuungsumfang.",
+          "Ja. Nutzen Sie die Kontaktseite, um uns Ihr Objekt und den gewünschten Betreuungsumfang zu beschreiben.",
       },
       {
         question:
@@ -1017,6 +1091,8 @@ const DE_CONTENT: HomeContentData = {
     headingEmphasis: "Sprechen Sie mit uns",
     disclaimer:
       "Beispielhafte Kontaktdaten zur Darstellung. Verbindliche Kontaktdaten, Geschäftszeiten und Notfallnummern werden individuell bestätigt.",
+    formIntro:
+      "Erzählen Sie uns von Ihrer Immobilie und Ihrem Anliegen. Unser Team prüft Ihre Anfrage und meldet sich bei Ihnen.",
     detailsTitle: "Kontaktdaten",
     phoneLabel: "Telefon",
     phoneValue: "[Telefonnummer]",
@@ -1035,20 +1111,57 @@ const DE_CONTENT: HomeContentData = {
     emergencyNumberValue: "[Notfallnummer]",
     form: {
       title: "Angebot anfordern",
-      profileLegend: "Profil",
-      profiles: ["Eigentümer", "WEG", "Mieter"],
+      personalInformationLegend: "Persönliche Angaben *",
+      firstNameLabel: "Vorname",
+      familyNameLabel: "Nachname",
+      countryCodeLabel: "Ländervorwahl",
+      countryCodes: [
+        { label: "Deutschland (+49)", value: "+49" },
+        { label: "Österreich (+43)", value: "+43" },
+        { label: "Schweiz (+41)", value: "+41" },
+        { label: "Vereinigtes Königreich (+44)", value: "+44" },
+        { label: "Vereinigte Staaten (+1)", value: "+1" },
+      ],
+      phoneNumberLabel: "Telefonnummer",
+      emailLabel: "E-Mail",
+      iamLabel: "Ich bin...",
+      iamPlaceholder: "Bitte auswählen",
+      iamOptions: ["Eigentümer", "Hausverwaltung", "Mieter", "Sonstiges"],
+      propertyDetailsLegend: "Objektdaten *",
+      streetLabel: "Straße",
+      houseNumberLabel: "Hausnummer",
+      postalCodeLabel: "Postleitzahl",
+      questionLabel: "Anfrage zu...",
+      questionPlaceholder: "Bitte auswählen",
+      questionOptions: [
+        "Immobilienverwaltung",
+        "Angebotsanfrage",
+        "Allgemeine Anfrage",
+        "Sonstiges",
+      ],
       propertyTypeLabel: "Immobilienart",
       propertyTypePlaceholder: "Immobilienart auswählen",
       propertyTypes: ["Wohnimmobilie", "Gewerbeimmobilie", "Mischnutzung"],
-      unitsLabel: "Anzahl der Einheiten",
-      unitsPlaceholder: "Anzahl eingeben",
+      numberOfUnitsLegend: "Anzahl der Einheiten",
+      apartmentsLabel: "Anzahl der Wohnungen",
+      commercialUnitsLabel: "Anzahl der Gewerbeeinheiten",
+      parkingSpacesLabel: "Anzahl der Stellplätze / Tiefgaragenplätze (TG)",
+      gardensLabel: "Anzahl der Gärten",
       cityLabel: "Stadt",
-      cityPlaceholder: "Stadt eingeben",
+      heritageProtectedLabel: "Denkmalschutz *",
+      yesLabel: "Ja",
+      noLabel: "Nein",
+      expectedStartLabel: "Gewünschter Beginn der Verwaltung",
+      concernsLabel: "Wünsche / Anliegen / Besonderheiten",
+      concernsPlaceholder: "Weitere Informationen...",
       consentText:
         "Ich bin damit einverstanden, zur Angebotserstellung kontaktiert zu werden, und verstehe, dass finale Konditionen und Fristen im Gespräch bestätigt werden.",
       submitLabel: "Anfrage absenden",
-      submittedLabel: "Anfrage erhalten",
-      submittedMessage: "Vielen Dank. Unser Team meldet sich zeitnah bei Ihnen.",
+      submittingLabel: "Wird gesendet...",
+      submissionSuccessMessage:
+        "Vielen Dank. Ihre Angebotsanfrage wurde gesendet.",
+      submissionErrorMessage:
+        "Ihre Anfrage konnte nicht bestätigt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns direkt.",
     },
   },
   blog: {

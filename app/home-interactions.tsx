@@ -153,7 +153,14 @@ export function HomeHeader({
     });
   }
 
-  const links = navLinks.length > 0 ? navLinks : DEFAULT_HEADER_LINKS;
+  const links = (navLinks.length > 0 ? navLinks : DEFAULT_HEADER_LINKS).map(
+    (link) =>
+      link.href === "/#contact" ||
+      link.href === "#contact" ||
+      /^(contact us|contact|kontakt)$/i.test(link.label.trim())
+        ? { ...link, href: "/contact" }
+        : link,
+  );
   const resolvedColorLogo = siteLogoUrl || "/images/logo-color.png";
 
   return (
@@ -183,6 +190,7 @@ export function HomeHeader({
           {links.map(({ label, href, target }) => {
             const isActive =
               active === label ||
+              (active === "Contact" && href === "/contact") ||
               (active === "Blog" && href === "/posts") ||
               (active === "About us" &&
                 (href === "/about" ||
@@ -190,6 +198,7 @@ export function HomeHeader({
                   label.toLowerCase().includes("über")));
             const isInternalRoute =
               href.startsWith("/about") ||
+              href.startsWith("/contact") ||
               href.startsWith("/posts") ||
               href.startsWith("/pages") ||
               href === "/";
@@ -274,68 +283,209 @@ function GermanFlag() {
 
 export function ContactForm({ copy }: { copy?: HomeContactFormCopy }) {
   const formCopy = copy ?? getDefaultHomeContent("en").contact.form;
-  const [profileIndex, setProfileIndex] = useState(0);
-  const [submitted, setSubmitted] = useState(false);
+  const [submissionState, setSubmissionState] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitted(true);
+    const form = event.currentTarget;
+    setSubmissionState("submitting");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        body: new FormData(form),
+      });
+      const result: unknown = await response.json();
+
+      if (
+        response.ok &&
+        typeof result === "object" &&
+        result !== null &&
+        "status" in result &&
+        result.status === "mail_sent"
+      ) {
+        form.reset();
+        setSubmissionState("success");
+        return;
+      }
+
+      setSubmissionState("error");
+    } catch {
+      setSubmissionState("error");
+    }
   }
 
   return (
     <form className="home-proposal-form" onSubmit={handleSubmit}>
       <h3>{formCopy.title}</h3>
-      <fieldset>
-        <legend>{formCopy.profileLegend}</legend>
-        <div className="home-profile-options">
-          {formCopy.profiles.map((option, idx) => (
-            <button
-              aria-pressed={profileIndex === idx}
-              className={profileIndex === idx ? "is-selected" : ""}
-              key={option}
-              onClick={() => setProfileIndex(idx)}
-              type="button"
-            >
-              {option}
-            </button>
-          ))}
+      <fieldset className="contact-form-group">
+        <legend>{formCopy.personalInformationLegend}</legend>
+        <div className="contact-field-grid">
+          <label>
+            {formCopy.firstNameLabel}
+            <input autoComplete="given-name" name="firstName" required />
+          </label>
+          <label>
+            {formCopy.familyNameLabel}
+            <input autoComplete="family-name" name="familyName" required />
+          </label>
+          <div className="contact-field-grid contact-phone-row">
+            <label>
+              {formCopy.countryCodeLabel}
+              <select defaultValue="+49" name="countryCode">
+                {formCopy.countryCodes.map(({ label, value }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {formCopy.phoneNumberLabel}
+              <input
+                autoComplete="tel-national"
+                name="phoneNumber"
+                type="tel"
+              />
+            </label>
+          </div>
+          <label className="contact-full-row">
+            {formCopy.emailLabel}
+            <input autoComplete="email" name="email" required type="email" />
+          </label>
+          <label className="contact-full-row">
+            {formCopy.iamLabel}
+            <select defaultValue="" name="profile" required>
+              <option value="" disabled>
+                {formCopy.iamPlaceholder}
+              </option>
+              {formCopy.iamOptions.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset className="contact-form-group">
+        <legend>{formCopy.propertyDetailsLegend}</legend>
+        <div className="contact-field-grid">
+          <label className="contact-full-row">
+            {formCopy.streetLabel}
+            <input autoComplete="address-line1" name="street" required />
+          </label>
+          <label className="contact-full-row">
+            {formCopy.houseNumberLabel}
+            <input autoComplete="address-line2" name="houseNumber" required />
+          </label>
+          <div className="contact-field-grid contact-address-row">
+            <label>
+              {formCopy.cityLabel}
+              <input autoComplete="address-level2" name="city" required />
+            </label>
+            <label>
+              {formCopy.postalCodeLabel}
+              <input
+                autoComplete="postal-code"
+                name="postalCode"
+                required
+              />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <div className="contact-field-grid contact-form-row">
+        <label>
+          {formCopy.questionLabel}
+          <select defaultValue="" name="question" required>
+            <option value="" disabled>
+              {formCopy.questionPlaceholder}
+            </option>
+            {formCopy.questionOptions.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {formCopy.propertyTypeLabel}
+          <select defaultValue="" name="propertyType" required>
+            <option value="" disabled>
+              {formCopy.propertyTypePlaceholder}
+            </option>
+            {formCopy.propertyTypes.map((typeOption) => (
+              <option key={typeOption}>{typeOption}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <fieldset className="contact-form-group">
+        <legend>{formCopy.numberOfUnitsLegend}</legend>
+        <div className="contact-field-grid">
+          <label className="contact-full-row">
+            {formCopy.apartmentsLabel}
+            <input min="0" name="apartments" type="number" />
+          </label>
+          <label className="contact-full-row">
+            {formCopy.commercialUnitsLabel}
+            <input min="0" name="commercialUnits" type="number" />
+          </label>
+          <label className="contact-full-row">
+            {formCopy.parkingSpacesLabel}
+            <input min="0" name="parkingSpaces" type="number" />
+          </label>
+          <label className="contact-full-row">
+            {formCopy.gardensLabel}
+            <input min="0" name="gardens" type="number" />
+          </label>
+        </div>
+      </fieldset>
+      <fieldset className="contact-form-group contact-heritage-group">
+        <legend>{formCopy.heritageProtectedLabel}</legend>
+        <div className="contact-radio-options">
+          <label>
+            <input name="heritageProtected" required type="radio" value="yes" />
+            {formCopy.yesLabel}
+          </label>
+          <label>
+            <input name="heritageProtected" required type="radio" value="no" />
+            {formCopy.noLabel}
+          </label>
         </div>
       </fieldset>
       <label>
-        {formCopy.propertyTypeLabel}
-        <select defaultValue="" required>
-          <option value="" disabled>
-            {formCopy.propertyTypePlaceholder}
-          </option>
-          {formCopy.propertyTypes.map((typeOption) => (
-            <option key={typeOption}>{typeOption}</option>
-          ))}
-        </select>
+        {formCopy.expectedStartLabel}
+        <input name="expectedStartDate" type="date" />
       </label>
       <label>
-        {formCopy.unitsLabel}
-        <input
-          min="1"
-          name="units"
-          placeholder={formCopy.unitsPlaceholder}
-          required
-          type="number"
+        {formCopy.concernsLabel}
+        <textarea
+          name="concerns"
+          placeholder={formCopy.concernsPlaceholder}
+          rows={4}
         />
       </label>
-      <label>
-        {formCopy.cityLabel}
-        <input name="city" placeholder={formCopy.cityPlaceholder} required />
-      </label>
       <label className="home-consent">
-        <input required type="checkbox" />
+        <input name="contactConsent" required type="checkbox" value="yes" />
         <span>{formCopy.consentText}</span>
       </label>
-      <button className="home-button home-button-primary" type="submit">
-        {submitted ? formCopy.submittedLabel : formCopy.submitLabel}
+      <button
+        className="home-button home-button-primary"
+        disabled={submissionState === "submitting"}
+        type="submit"
+      >
+        {submissionState === "submitting"
+          ? formCopy.submittingLabel
+          : formCopy.submitLabel}
       </button>
-      {submitted && (
+      {submissionState === "success" && (
         <p className="home-form-status" role="status">
-          {formCopy.submittedMessage}
+          {formCopy.submissionSuccessMessage}
+        </p>
+      )}
+      {submissionState === "error" && (
+        <p className="home-form-status" role="alert">
+          {formCopy.submissionErrorMessage}
         </p>
       )}
     </form>
@@ -371,7 +521,7 @@ export function ServiceSelector({
         <div className="home-service-copy" aria-live="polite">
           <h3 lang={locale}>{selectedService.title}</h3>
           <p>{selectedService.description}</p>
-          <a className="home-button home-button-outline" href="#contact">
+          <a className="home-button home-button-outline" href="/contact">
             {ctaLabel}
           </a>
         </div>
