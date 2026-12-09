@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   Albert_Sans,
   Geist,
@@ -7,6 +8,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { getCachedSiteMetadata } from "./lib/wordpress";
+import { CookieNotice } from "./cookie-notice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,7 +51,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${albertSans.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Suspense fallback={null}>
+          <CookieNotice />
+        </Suspense>
+      </body>
     </html>
   );
 }

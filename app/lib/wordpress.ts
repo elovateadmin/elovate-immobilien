@@ -37,6 +37,16 @@ export {
 
 export const WP_BASE_URL = "http://elovate-immobilien.local";
 
+function isNextPrerenderControlFlowError(
+  error: unknown,
+): error is Error & { digest: "HANGING_PROMISE_REJECTION" } {
+  return (
+    error instanceof Error &&
+    "digest" in error &&
+    error.digest === "HANGING_PROMISE_REJECTION"
+  );
+}
+
 type WpGraphqlMenu = {
   id: string;
   name: string;
@@ -63,6 +73,37 @@ type WpGraphqlPostNode = Post & {
 
 type WpGraphqlPageNode = WordPressPage & {
   databaseId?: number;
+};
+
+type WpGraphqlHomepageFields = {
+  bannerImage?: {
+    node?: {
+      sourceUrl?: string | null;
+    } | null;
+  } | null;
+  titleFirstLine?: string | null;
+  titleSecondLine?: string | null;
+  heroText?: string | null;
+  mainCtaLabel?: string | null;
+  mainCtaLabelCopy?: string | null;
+  secondCtaLink?: string | null;
+  numbersText?: string | null;
+  showSection?: boolean | null;
+};
+
+type WpGraphqlHomepagePageResult = {
+  page?: {
+    homepage?: WpGraphqlHomepageFields | null;
+  } | null;
+};
+
+type WpGraphqlNumberResult = {
+  numberCPT?: {
+    databaseId: number;
+    numbersAcf?: {
+      numbersValue?: string | null;
+    } | null;
+  } | null;
 };
 
 type WpHomeQueryResult = {
@@ -289,9 +330,16 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 2500): Promise<T
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error(`[wordpress] Request to ${url} failed with HTTP ${res.status}.`);
+      return null;
+    }
     return (await res.json()) as T;
-  } catch {
+  } catch (error) {
+    if (isNextPrerenderControlFlowError(error)) {
+      throw error;
+    }
+    console.error(`[wordpress] Request to ${url} failed.`, error);
     return null;
   }
 }
@@ -375,6 +423,19 @@ function mergeAcfIntoHomeContent(
   content.hero.description = str("hero_description", content.hero.description);
   content.hero.primaryCta = str("hero_primary_cta", content.hero.primaryCta);
   content.hero.secondaryCta = str("hero_secondary_cta", content.hero.secondaryCta);
+  content.hero.primaryCtaHref = str(
+    "hero_primary_cta_href",
+    content.hero.primaryCtaHref ?? "",
+  );
+  content.hero.bannerImageUrl = readAcfImageUrl(
+    acf,
+    "hero_banner_image",
+    locale,
+  );
+  content.hero.secondaryCtaHref = str(
+    "hero_secondary_cta_link",
+    content.hero.secondaryCtaHref ?? "",
+  );
 
   // Numbers
   content.numbers.headingTop = str("numbers_heading_top", content.numbers.headingTop);
@@ -391,6 +452,9 @@ function mergeAcfIntoHomeContent(
     content.numbers.introParagraph2,
   );
   content.numbers.source = str("numbers_source", content.numbers.source);
+  if (typeof acf.numbers_show_section === "boolean") {
+    content.numbers.visible = acf.numbers_show_section;
+  }
   content.numbers.metrics = content.numbers.metrics.map((m, idx) => ({
     ...m,
     label: str(`metric_${idx + 1}_label`, m.label),
@@ -805,7 +869,7 @@ function pickHomePageAcf(
   const specific = pickPageAcfBySlugs(
     restPages,
     locale,
-    ["home", "home-en", "front-page"],
+    ["homepage", "home", "home-en", "front-page"],
     ["home-de", "startseite", "inicio-de"],
   );
   if (specific) return specific;
@@ -825,6 +889,89 @@ function pickHomePageAcf(
   }
 
   return (candidates[0].acf as Record<string, unknown>) ?? null;
+}
+
+function findHomePageRestItem(
+  restPages: WpRestItem[],
+  locale: Locale,
+): WpRestItem | undefined {
+  const slugs =
+    locale === "de"
+      ? ["startseite", "home-de", "inicio-de"]
+      : ["homepage", "home", "home-en", "front-page"];
+
+  return restPages.find((page) => slugs.includes(page.slug.toLowerCase()));
+}
+
+function mapHomepageGraphqlFields(
+  fields: WpGraphqlHomepageFields | null | undefined,
+): Record<string, unknown> {
+  if (!fields) return {};
+
+  const mapped: Record<string, unknown> = {};
+  const assignString = (key: string, value: string | null | undefined) => {
+    if (typeof value === "string" && value.trim().length > 0) {
+      mapped[key] = value.trim();
+    }
+  };
+
+  assignString("hero_title_prefix", fields.titleFirstLine);
+  assignString("hero_title_emphasis", fields.titleSecondLine);
+  assignString("hero_description", fields.heroText);
+  assignString("hero_primary_cta", fields.mainCtaLabel);
+  assignString("hero_banner_image", fields.bannerImage?.node?.sourceUrl);
+  assignString("hero_secondary_cta_link", fields.secondCtaLink);
+  assignString("numbers_intro_1", fields.numbersText);
+  const ambiguousCtaValue = fields.mainCtaLabelCopy?.trim();
+  if (ambiguousCtaValue) {
+    if (/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(ambiguousCtaValue)) {
+      mapped.hero_primary_cta_href = ambiguousCtaValue;
+    } else {
+      mapped.hero_secondary_cta = ambiguousCtaValue;
+    }
+  }
+
+  if (typeof fields.showSection === "boolean") {
+    mapped.numbers_show_section = fields.showSection;
+  }
+
+  return mapped;
+}
+
+function mapHomepageRestFields(
+  acf: Record<string, unknown> | null,
+): Record<string, unknown> {
+  if (!acf) return {};
+
+  const mapped: Record<string, unknown> = { ...acf };
+  const fieldMap: Record<string, string> = {
+    title_first_line: "hero_title_prefix",
+    title_second_line: "hero_title_emphasis",
+    hero_text: "hero_description",
+    main_cta_label: "hero_primary_cta",
+    main_cta_link: "hero_primary_cta_href",
+    second_cta_label_copy: "hero_secondary_cta",
+    second_cta_link: "hero_secondary_cta_link",
+    banner_image: "hero_banner_image",
+    numbers_title_first_line: "numbers_heading_top",
+    numbers_title_second_line: "numbers_heading_emphasis",
+    numbers_text: "numbers_intro_1",
+  };
+  for (const [source, target] of Object.entries(fieldMap)) {
+    if (acf[source] !== undefined && acf[source] !== null) {
+      mapped[target] = acf[source];
+    }
+  }
+
+  const showNumbers = acf.show_numbers;
+  if (typeof showNumbers === "boolean") {
+    mapped.numbers_show_section = showNumbers;
+  } else if (showNumbers === 0 || showNumbers === "0") {
+    mapped.numbers_show_section = false;
+  } else if (showNumbers === 1 || showNumbers === "1") {
+    mapped.numbers_show_section = true;
+  }
+  return mapped;
 }
 
 function mapTranslationsMap(
@@ -926,6 +1073,131 @@ function enrichPostsWithRestAndFilter(
   });
 }
 
+async function getHomeNumberMetrics(
+  restNumbers: WpRestItem[],
+  locale: Locale,
+  defaultLocale: Locale,
+  fallbackMetrics: HomeContentData["numbers"]["metrics"],
+): Promise<HomeContentData["numbers"]["metrics"]> {
+  const localizedNumbers = restNumbers
+    .filter((item) => {
+      const itemLocale =
+        item.lang ??
+        detectLocaleFromUri(item.link, item.slug) ??
+        defaultLocale;
+      return normalizeLocale(itemLocale) === locale;
+    })
+    .sort((a, b) => a.id - b.id);
+
+  if (localizedNumbers.length === 0) {
+    return fallbackMetrics;
+  }
+
+  const metrics = await Promise.all(
+    localizedNumbers.map(async (item, index) => {
+      const label = decodeBasicEntities(item.title?.rendered ?? "").trim();
+      if (!label) {
+        console.warn(`[wordpress] Number CPT item ${item.id} has no title.`);
+        return null;
+      }
+
+      try {
+        const { data } = await client.query<WpGraphqlNumberResult>({
+          query: HOME_NUMBER_QUERY,
+          variables: { id: String(item.id) },
+          fetchPolicy: "no-cache",
+        });
+        const value = data?.numberCPT?.numbersAcf?.numbersValue?.trim();
+        if (!value) {
+          console.warn(
+            `[wordpress] Number CPT item ${item.id} has no numbersAcf.numbersValue.`,
+          );
+          return null;
+        }
+
+        return {
+          label,
+          value,
+          bars: fallbackMetrics[index % fallbackMetrics.length]?.bars ?? [],
+        };
+      } catch (error) {
+        if (isNextPrerenderControlFlowError(error)) {
+          throw error;
+        }
+        console.error(
+          `[wordpress] Failed to fetch Number CPT value for post ${item.id}.`,
+          error,
+        );
+        return null;
+      }
+    }),
+  );
+
+  const validMetrics = metrics.filter(
+    (metric): metric is NonNullable<typeof metric> => metric !== null,
+  );
+  return validMetrics.length > 0 ? validMetrics : fallbackMetrics;
+}
+
+function getNumbersDefaultLocale(
+  restNumbers: WpRestItem[],
+  siteLanguage?: string | null,
+): Locale {
+  if (siteLanguage) {
+    return normalizeLocale(siteLanguage);
+  }
+
+  const explicitLocales = new Set<Locale>();
+  let hasUnmarkedNumbers = false;
+  for (const item of restNumbers) {
+    const itemLocale =
+      item.lang ?? detectLocaleFromUri(item.link, item.slug);
+    if (itemLocale) {
+      explicitLocales.add(normalizeLocale(itemLocale));
+    } else {
+      hasUnmarkedNumbers = true;
+    }
+  }
+
+  if (hasUnmarkedNumbers && explicitLocales.size === 1) {
+    return explicitLocales.has("en") ? "de" : "en";
+  }
+  return "en";
+}
+
+const HOME_NUMBER_QUERY = gql`
+  query homeNumberById($id: ID!) {
+    numberCPT(id: $id, idType: DATABASE_ID) {
+      databaseId
+      numbersAcf {
+        numbersValue
+      }
+    }
+  }
+`;
+
+const HOME_PAGE_ACF_QUERY = gql`
+  query homePageAcf($id: ID!) {
+    page(id: $id, idType: DATABASE_ID) {
+      homepage {
+        bannerImage {
+          node {
+            sourceUrl
+          }
+        }
+        titleFirstLine
+        titleSecondLine
+        heroText
+        mainCtaLabel
+        mainCtaLabelCopy
+        secondCtaLink
+        numbersText
+        showSection
+      }
+    }
+  }
+`;
+
 const HOME_WP_QUERY = gql`
   query homeWordPressData {
     generalSettings {
@@ -1008,28 +1280,71 @@ export const getHomeWordPressData = cache(
     const activeLocale = normalizeLocale(locale);
 
     try {
-      const [graphqlRes, restRoot, restPages, restPosts] = await Promise.all([
-        client
-          .query<WpHomeQueryResult>({
-            query: HOME_WP_QUERY,
-            fetchPolicy: "no-cache",
-          })
-          .catch(() => null),
-        fetchJsonWithTimeout<WpRestRoot>(`${WP_BASE_URL}/wp-json`),
-        fetchJsonWithTimeout<WpRestItem[]>(
-          `${WP_BASE_URL}/wp-json/wp/v2/pages?_embed&per_page=30&lang=${activeLocale}`,
-        ),
-        fetchJsonWithTimeout<WpRestItem[]>(
-          `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=30&lang=${activeLocale}`,
-        ),
-      ]);
+      const [graphqlRes, restRoot, restPages, restPosts, restNumbers] =
+        await Promise.all([
+          client
+            .query<WpHomeQueryResult>({
+              query: HOME_WP_QUERY,
+              fetchPolicy: "no-cache",
+            })
+            .catch((error: unknown) => {
+              if (isNextPrerenderControlFlowError(error)) {
+                throw error;
+              }
+              return null;
+            }),
+          fetchJsonWithTimeout<WpRestRoot>(`${WP_BASE_URL}/wp-json`),
+          fetchJsonWithTimeout<WpRestItem[]>(
+            `${WP_BASE_URL}/wp-json/wp/v2/pages?_embed&per_page=30&lang=${activeLocale}`,
+          ),
+          fetchJsonWithTimeout<WpRestItem[]>(
+            `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=30&lang=${activeLocale}`,
+          ),
+          fetchJsonWithTimeout<WpRestItem[]>(
+            `${WP_BASE_URL}/wp-json/wp/v2/numbers?per_page=100`,
+          ),
+        ]);
 
       const data = graphqlRes?.data;
       const gs = data?.generalSettings;
       const safeRestPages = Array.isArray(restPages) ? restPages : [];
       const safeRestPosts = Array.isArray(restPosts) ? restPosts : [];
+      const safeRestNumbers = Array.isArray(restNumbers) ? restNumbers : [];
 
-      const homeAcf = pickHomePageAcf(safeRestPages, activeLocale);
+      const homeRestPage = findHomePageRestItem(safeRestPages, activeLocale);
+      let homepageGraphqlFields: WpGraphqlHomepageFields | null = null;
+      if (homeRestPage) {
+        try {
+          const { data: homePageData } =
+            await client.query<WpGraphqlHomepagePageResult>({
+              query: HOME_PAGE_ACF_QUERY,
+              variables: { id: String(homeRestPage.id) },
+              fetchPolicy: "no-cache",
+            });
+          homepageGraphqlFields = homePageData?.page?.homepage ?? null;
+        } catch (error) {
+          if (isNextPrerenderControlFlowError(error)) {
+            throw error;
+          }
+          console.error(
+            `[wordpress] Failed to fetch Homepage ACF fields for page ${homeRestPage.id}.`,
+            error,
+          );
+        }
+      }
+
+      const homeRestAcf = pickHomePageAcf(safeRestPages, activeLocale);
+      if (homeRestPage && !homepageGraphqlFields && !homeRestAcf) {
+        console.warn(
+          `[wordpress] Homepage ACF group is unavailable for page ${homeRestPage.id}.`,
+        );
+      }
+      const homeAcfFields = {
+        ...mapHomepageRestFields(homeRestAcf),
+        ...mapHomepageGraphqlFields(homepageGraphqlFields),
+      };
+      const homeAcf =
+        Object.keys(homeAcfFields).length > 0 ? homeAcfFields : null;
       const aboutAcf = pickPageAcfBySlugs(
         safeRestPages,
         activeLocale,
@@ -1041,6 +1356,12 @@ export const getHomeWordPressData = cache(
           ? { ...(homeAcf ?? {}), ...(aboutAcf ?? {}) }
           : null;
       const content = mergeAcfIntoHomeContent(mergedAcf, activeLocale);
+      content.numbers.metrics = await getHomeNumberMetrics(
+        safeRestNumbers,
+        activeLocale,
+        getNumbersDefaultLocale(safeRestNumbers, gs?.language),
+        content.numbers.metrics,
+      );
 
       const wpUrl = gs?.url || restRoot?.url || WP_BASE_URL;
       const acfSiteTitle = homeAcf
@@ -1172,7 +1493,10 @@ export const getHomeWordPressData = cache(
         latestPosts: filteredPosts.slice(0, 3),
         pages,
       };
-    } catch {
+    } catch (error) {
+      if (isNextPrerenderControlFlowError(error)) {
+        throw error;
+      }
       return {
         site: getDefaultSiteData(activeLocale),
         content: getDefaultHomeContent(activeLocale),

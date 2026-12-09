@@ -79,7 +79,10 @@ export type HomeContentData = {
     titleEmphasis: string;
     description: string;
     primaryCta: string;
+    primaryCtaHref?: string;
     secondaryCta: string;
+    secondaryCtaHref?: string;
+    bannerImageUrl?: string;
     scrollLabel: string;
   };
   numbers: {
@@ -89,6 +92,7 @@ export type HomeContentData = {
     introParagraph2: string;
     metrics: HomeMetricItem[];
     source: string;
+    visible?: boolean;
   };
   services: {
     headingTop: string;
@@ -103,6 +107,7 @@ export type HomeContentData = {
     steps: HomeStepItem[];
   };
   properties: {
+    visible?: boolean;
     headingTop: string;
     headingEmphasis: string;
     intro: string;
@@ -369,6 +374,7 @@ const EN_CONTENT: HomeContentData = {
     ],
   },
   properties: {
+    visible: false,
     headingTop: "Featured",
     headingEmphasis: "properties",
     intro:
@@ -825,6 +831,7 @@ const DE_CONTENT: HomeContentData = {
     ],
   },
   properties: {
+    visible: false,
     headingTop: "Ausgewählte",
     headingEmphasis: "Objekte",
     intro:

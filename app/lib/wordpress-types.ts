@@ -48,14 +48,12 @@ export function getDefaultHeaderLinks(locale: Locale = DEFAULT_LOCALE): NavLinkI
   if (locale === "de") {
     return [
       { label: "Über uns", href: "/about" },
-      { label: "Unsere Gebäude", href: "/#properties" },
       { label: "Blog", href: "/posts" },
       { label: "Kontakt", href: "/#contact" },
     ];
   }
   return [
     { label: "About us", href: "/about" },
-    { label: "Our Buildings", href: "/#properties" },
     { label: "Blog", href: "/posts" },
     { label: "Contact us", href: "/#contact" },
   ];
@@ -66,7 +64,6 @@ export function getDefaultFooterMenuLinks(locale: Locale = DEFAULT_LOCALE): NavL
     return [
       { label: "Leistungen", href: "/#services" },
       { label: "So funktioniert es", href: "/#how-it-works" },
-      { label: "Ausgewählte Objekte", href: "/#properties" },
       { label: "Partner", href: "/#partners" },
       { label: "Referenzen", href: "/#stories" },
       { label: "FAQ", href: "/#faq" },
@@ -77,7 +74,6 @@ export function getDefaultFooterMenuLinks(locale: Locale = DEFAULT_LOCALE): NavL
   return [
     { label: "Services", href: "/#services" },
     { label: "How it works", href: "/#how-it-works" },
-    { label: "Featured properties", href: "/#properties" },
     { label: "Partners", href: "/#partners" },
     { label: "Testimonials", href: "/#stories" },
     { label: "FAQ", href: "/#faq" },

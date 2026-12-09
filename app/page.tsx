@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense, ViewTransition } from "react";
 import {
   ArrowDown,
@@ -19,11 +18,9 @@ import {
   ServiceSelector,
 } from "./home-interactions";
 import { HomeFooter } from "./home-footer";
-import { getDefaultHomeContent } from "./lib/i18n";
+import { LoadingScreen } from "./loading-screen";
 import { getRequestLocale } from "./lib/locale";
-import { formatPostDate, getPostExcerpt } from "./lib/posts";
 import {
-  getDefaultSiteData,
   getHomeWordPressData,
   type HomeWordPressData,
 } from "./lib/wordpress";
@@ -35,7 +32,7 @@ function HomeView({
   data: HomeWordPressData;
   withMotion: boolean;
 }) {
-  const { site, content, latestPosts } = data;
+  const { site, content } = data;
   const locale = site.language;
 
   return (
@@ -43,7 +40,14 @@ function HomeView({
       {withMotion && <HomeMotion />}
       <section className="home-hero" id="top">
         <div className="home-hero-image" aria-hidden="true">
-          <Image src="/images/hero.png" alt="" fill priority sizes="100vw" />
+          <Image
+            src={content.hero.bannerImageUrl ?? "/images/hero.png"}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            unoptimized
+          />
         </div>
         <HomeHeader
           siteTitle={site.title}
@@ -61,12 +65,15 @@ function HomeView({
             <p>{content.hero.description}</p>
           </div>
           <div className="home-button-row">
-            <a className="home-button home-button-light" href="#contact">
+            <a
+              className="home-button home-button-light"
+              href={content.hero.primaryCtaHref || "#contact"}
+            >
               {content.hero.primaryCta}
             </a>
             <a
               className="home-button home-button-outline-light"
-              href="#services"
+              href={content.hero.secondaryCtaHref || "#services"}
             >
               {content.hero.secondaryCta}
             </a>
@@ -81,38 +88,40 @@ function HomeView({
         </a>
       </section>
 
-      <section className="home-section home-numbers" id="numbers">
-        <div className="home-container">
-          <div className="home-section-heading home-heading-split">
-            <h2>
-              <span>{content.numbers.headingTop}</span>
-              <em>{content.numbers.headingEmphasis}</em>
-            </h2>
-            <div className="home-intro-copy">
-              <p>{content.numbers.introParagraph1}</p>
-              <p>{content.numbers.introParagraph2}</p>
+      {content.numbers.visible !== false && (
+        <section className="home-section home-numbers" id="numbers">
+          <div className="home-container">
+            <div className="home-section-heading home-heading-split">
+              <h2>
+                <span>{content.numbers.headingTop}</span>
+                <em>{content.numbers.headingEmphasis}</em>
+              </h2>
+              <div className="home-intro-copy">
+                <p>{content.numbers.introParagraph1}</p>
+                <p>{content.numbers.introParagraph2}</p>
+              </div>
             </div>
+            <div className="home-metric-grid">
+              {content.numbers.metrics.map((metric) => (
+                <article className="home-metric" key={metric.label}>
+                  <p>{metric.label}</p>
+                  <strong>{metric.value}</strong>
+                  <div className="home-bars" aria-hidden="true">
+                    {metric.bars.map((bar, index) => (
+                      <i
+                        className={index > 5 ? "is-accent" : ""}
+                        style={{ height: `${bar}px` }}
+                        key={`${metric.label}-${index}`}
+                      />
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p className="home-source">{content.numbers.source}</p>
           </div>
-          <div className="home-metric-grid">
-            {content.numbers.metrics.map((metric) => (
-              <article className="home-metric" key={metric.label}>
-                <p>{metric.label}</p>
-                <strong>{metric.value}</strong>
-                <div className="home-bars" aria-hidden="true">
-                  {metric.bars.map((bar, index) => (
-                    <i
-                      className={index > 5 ? "is-accent" : ""}
-                      style={{ height: `${bar}px` }}
-                      key={`${metric.label}-${index}`}
-                    />
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="home-source">{content.numbers.source}</p>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="home-section home-services" id="services">
         <div className="home-container">
@@ -156,7 +165,11 @@ function HomeView({
         </div>
       </section>
 
-      <section className="home-section home-properties" id="properties">
+      <section
+        className="home-section home-properties"
+        hidden={content.properties.visible === false}
+        id="properties"
+      >
         <div className="home-container">
           <div className="home-section-heading home-heading-split">
             <h2>
@@ -496,83 +509,6 @@ function HomeView({
         </div>
       </section>
 
-      {latestPosts.length > 0 && (
-        <section className="home-section home-journal" id="journal">
-          <div className="home-container">
-            <div className="home-section-heading home-heading-split">
-              <h2>
-                <span>{content.journal.headingTop}</span>
-                <em>{content.journal.headingEmphasis}</em>
-              </h2>
-              <div className="home-intro-copy">
-                <p>{content.journal.intro}</p>
-                <Link
-                  className="home-text-link"
-                  href="/posts"
-                  transitionTypes={["nav-forward"]}
-                >
-                  {content.journal.viewAllLabel} <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-            <div className="blog-card-grid home-journal-grid">
-              {latestPosts.map((post) => {
-                const image = post.featuredImage?.node;
-                return (
-                  <article className="blog-card" key={post.id}>
-                    <Link
-                      href={`/posts/${post.slug}`}
-                      className="blog-card-media"
-                      transitionTypes={["nav-forward"]}
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    >
-                      <Image
-                        src={image?.sourceUrl ?? "/property-fallback.jpg"}
-                        alt={image?.altText || post.title}
-                        width={600}
-                        height={400}
-                        unoptimized
-                      />
-                    </Link>
-                    <div className="blog-card-content">
-                      <span className="blog-card-category">
-                        {post.category ?? ""}
-                      </span>
-                      <h3>
-                        <Link
-                          href={`/posts/${post.slug}`}
-                          transitionTypes={["nav-forward"]}
-                        >
-                          {post.title}
-                        </Link>
-                      </h3>
-                      <p className="blog-card-excerpt">
-                        {getPostExcerpt(post.excerpt)}
-                      </p>
-                      <div className="blog-card-footer">
-                        <span className="blog-card-meta">
-                          {formatPostDate(post.date, locale)} ·{" "}
-                          {post.readTime ?? content.journal.minReadLabel}
-                        </span>
-                        <Link
-                          href={`/posts/${post.slug}`}
-                          className="blog-card-link"
-                          transitionTypes={["nav-forward"]}
-                        >
-                          {content.journal.readArticleLabel}{" "}
-                          <span aria-hidden="true">→</span>
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
       <HomeFooter site={site} content={content} locale={locale} />
     </main>
   );
@@ -593,13 +529,6 @@ export default function Home({
 }: {
   searchParams: Promise<{ lang?: string | string[] }>;
 }) {
-  const fallbackData: HomeWordPressData = {
-    site: getDefaultSiteData("en"),
-    content: getDefaultHomeContent("en"),
-    latestPosts: [],
-    pages: [],
-  };
-
   return (
     <ViewTransition
       enter={{
@@ -614,7 +543,7 @@ export default function Home({
       }}
       default="none"
     >
-      <Suspense fallback={<HomeView data={fallbackData} withMotion={false} />}>
+      <Suspense fallback={<LoadingScreen />}>
         <HomeLocalized searchParams={searchParams} />
       </Suspense>
     </ViewTransition>
