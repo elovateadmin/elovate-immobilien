@@ -1069,7 +1069,7 @@ function enrichPostsWithRestAndFilter(
   }
 
   return enriched.filter((p) => {
-    const itemLocale = p.lang ? normalizeLocale(p.lang) : "en";
+    const itemLocale = p.lang ? normalizeLocale(p.lang) : DEFAULT_LOCALE;
     return itemLocale === locale;
   });
 }
@@ -1163,7 +1163,7 @@ function getNumbersDefaultLocale(
   if (hasUnmarkedNumbers && explicitLocales.size === 1) {
     return explicitLocales.has("en") ? "de" : "en";
   }
-  return "en";
+  return DEFAULT_LOCALE;
 }
 
 const HOME_NUMBER_QUERY = gql`

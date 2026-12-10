@@ -82,7 +82,7 @@ export function HomeHeader({
   siteTitle = DEFAULT_SITE_TITLE,
   siteLogoUrl = null,
   navLinks = DEFAULT_HEADER_LINKS,
-  initialLanguage = "English",
+  initialLanguage = "German (Deutsch)",
   locale,
   translations,
   translationBasePath = "/posts",

@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n";
+import { DEFAULT_LOCALE, type Locale } from "./i18n";
 
 export type Post = {
   id: string;
@@ -71,7 +71,7 @@ export function getPostExcerpt(html?: string | null, maxChars = 140): string {
   return clean;
 }
 
-export function formatPostDate(date: string, locale: Locale = "en") {
+export function formatPostDate(date: string, locale: Locale = DEFAULT_LOCALE) {
   try {
     return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {
       day: "numeric",

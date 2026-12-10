@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getDefaultHomeContent, type HomeContentData, type Locale } from "./lib/i18n";
+import {
+  DEFAULT_LOCALE,
+  getDefaultHomeContent,
+  type HomeContentData,
+  type Locale,
+} from "./lib/i18n";
 import {
   DEFAULT_FOOTER_MENU_LINKS,
   DEFAULT_LEGAL_LINKS,
@@ -19,7 +24,7 @@ export function HomeFooter({
   content?: HomeContentData;
   locale?: Locale;
 }) {
-  const activeLocale = locale ?? site?.language ?? "en";
+  const activeLocale = locale ?? site?.language ?? DEFAULT_LOCALE;
   const resolvedContent = content ?? getDefaultHomeContent(activeLocale);
   const footerCopy = resolvedContent.footer;
   const contact = resolvedContent.contact;

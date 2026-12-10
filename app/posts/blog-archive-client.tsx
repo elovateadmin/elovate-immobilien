@@ -3,13 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { getDefaultHomeContent, type HomeContentData, type Locale } from "../lib/i18n";
+import {
+  DEFAULT_LOCALE,
+  getDefaultHomeContent,
+  type HomeContentData,
+  type Locale,
+} from "../lib/i18n";
 import { formatPostDate, getPostExcerpt, type Post } from "../lib/posts";
 
 export function BlogArchiveClient({
   posts,
   categories,
-  locale = "en",
+  locale = DEFAULT_LOCALE,
   copy,
 }: {
   posts: Post[];

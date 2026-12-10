@@ -3,6 +3,7 @@ import {
   type HomeContentData,
   type Locale,
 } from "./i18n";
+import { WP_BASE_URL } from "./wordpress-config";
 
 export type NavLinkItem = {
   label: string;
@@ -114,7 +115,7 @@ export function getDefaultSiteData(locale: Locale = DEFAULT_LOCALE): WordPressSi
   return {
     title: DEFAULT_SITE_TITLE,
     description: "",
-    url: "http://elovate-immobilien.local",
+    url: WP_BASE_URL,
     language: locale,
     siteIconUrl: null,
     siteLogoUrl: null,

@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
+  DEFAULT_LOCALE,
   LOCALE_COOKIE_NAME,
   normalizeLocale,
   type Locale,
@@ -63,7 +64,7 @@ function getLocale(requestedLocale: string | null, pathname: string | null) {
   }
 
   const slug = pathname?.split("/").pop();
-  return slug && GERMAN_PAGE_SLUGS.has(slug) ? "de" : "en";
+  return slug && GERMAN_PAGE_SLUGS.has(slug) ? "de" : DEFAULT_LOCALE;
 }
 
 function subscribeToConsent(onStoreChange: () => void) {

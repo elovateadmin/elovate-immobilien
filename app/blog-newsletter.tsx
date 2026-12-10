@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { getDefaultHomeContent, type HomeContentData, type Locale } from "./lib/i18n";
+import {
+  DEFAULT_LOCALE,
+  getDefaultHomeContent,
+  type HomeContentData,
+  type Locale,
+} from "./lib/i18n";
 
 export function BlogNewsletter({
-  locale = "en",
+  locale = DEFAULT_LOCALE,
   copy,
 }: {
   locale?: Locale;

@@ -1,7 +1,7 @@
 export type Locale = "en" | "de";
 
-export const DEFAULT_LOCALE: Locale = "en";
-export const LOCALE_COOKIE_NAME = "elovate_lang";
+export const DEFAULT_LOCALE: Locale = "de";
+export const LOCALE_COOKIE_NAME = "elovate_lang_v2";
 
 export function normalizeLocale(value?: string | null): Locale {
   if (!value) return DEFAULT_LOCALE;
@@ -9,7 +9,10 @@ export function normalizeLocale(value?: string | null): Locale {
   if (clean.startsWith("de") || clean.includes("deutsch") || clean.includes("german")) {
     return "de";
   }
-  return "en";
+  if (clean.startsWith("en") || clean.includes("english")) {
+    return "en";
+  }
+  return DEFAULT_LOCALE;
 }
 
 export type HomeMetricItem = {
