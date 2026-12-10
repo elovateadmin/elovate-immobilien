@@ -1005,71 +1005,74 @@ function enrichPostsWithRestAndFilter(
     restBySlug.set(rp.slug, rp);
   }
 
-  const enriched: Post[] =
-    graphqlPosts.length > 0
-      ? graphqlPosts.map((p) => {
-          const restMatch =
-            (p.databaseId ? restById.get(p.databaseId) : undefined) ??
-            restBySlug.get(p.slug);
-          const cats = p.categories?.nodes ?? [];
-          const preferredCategory =
-            cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
-          const detectedLang =
-            restMatch?.lang?.toLowerCase() ??
-            detectLocaleFromUri(restMatch?.link ?? p.uri, p.slug) ??
-            undefined;
+  const mapRestPost = (rp: WpRestItem): Post => {
+    const wpCats =
+      rp._embedded?.["wp:term"]
+        ?.flat()
+        .filter((term) => term.taxonomy === "category") ?? [];
+    const preferredCat =
+      wpCats.find((category) => category.slug !== "uncategorized") ?? wpCats[0];
+    const featuredMedia = rp._embedded?.["wp:featuredmedia"]?.[0];
+    const authorName = rp._embedded?.author?.[0]?.name;
 
-          return {
-            ...p,
-            category: preferredCategory?.name,
-            lang: detectedLang,
-            translations: mapTranslationsMap(restMatch?.translations, restById),
-          };
-        })
-      : restPosts.map((rp) => {
-          const wpCats =
-            rp._embedded?.["wp:term"]
-              ?.flat()
-              .filter((t) => t.taxonomy === "category") ?? [];
-          const preferredCat =
-            wpCats.find((c) => c.slug !== "uncategorized") ?? wpCats[0];
-          const featuredMedia = rp._embedded?.["wp:featuredmedia"]?.[0];
-          const authorName = rp._embedded?.author?.[0]?.name;
-          return {
-            id: String(rp.id),
-            slug: rp.slug,
-            title: decodeBasicEntities(rp.title?.rendered ?? ""),
-            date: rp.date ?? "",
-            content: rp.content?.rendered ?? "",
-            excerpt: rp.excerpt?.rendered ?? "",
-            category: preferredCat?.name,
-            lang:
-              rp.lang?.toLowerCase() ??
-              detectLocaleFromUri(rp.link, rp.slug) ??
-              undefined,
-            translations: mapTranslationsMap(rp.translations, restById),
-            author: authorName ? { node: { name: authorName } } : null,
-            featuredImage: featuredMedia?.source_url
-              ? {
-                  node: {
-                    sourceUrl: featuredMedia.source_url,
-                    altText: featuredMedia.alt_text ?? null,
-                  },
-                }
-              : null,
-          };
-        });
+    return {
+      id: String(rp.id),
+      slug: rp.slug,
+      title: decodeBasicEntities(rp.title?.rendered ?? ""),
+      date: rp.date ?? "",
+      content: rp.content?.rendered ?? "",
+      excerpt: rp.excerpt?.rendered ?? "",
+      category: preferredCat?.name,
+      lang:
+        rp.lang?.toLowerCase() ??
+        detectLocaleFromUri(rp.link, rp.slug) ??
+        undefined,
+      translations: mapTranslationsMap(rp.translations, restById),
+      author: authorName ? { node: { name: authorName } } : null,
+      featuredImage: featuredMedia?.source_url
+        ? {
+            node: {
+              sourceUrl: featuredMedia.source_url,
+              altText: featuredMedia.alt_text ?? null,
+            },
+          }
+        : null,
+    };
+  };
 
-  const hasExplicitLangMetadata = enriched.some(
-    (p) => p.lang === "en" || p.lang === "de",
+  const graphqlIds = new Set(
+    graphqlPosts
+      .map((post) => post.databaseId)
+      .filter((id): id is number => typeof id === "number"),
   );
-  if (!hasExplicitLangMetadata) {
-    // WordPress does not have Polylang language tags on posts yet — show all published posts
-    return enriched;
-  }
+  const graphqlSlugs = new Set(graphqlPosts.map((post) => post.slug));
+  const enriched: Post[] = [
+    ...graphqlPosts.map((post) => {
+      const restMatch =
+        (post.databaseId ? restById.get(post.databaseId) : undefined) ??
+        restBySlug.get(post.slug);
+      const categories = post.categories?.nodes ?? [];
+      const preferredCategory =
+        categories.find((category) => category.slug !== "uncategorized") ??
+        categories[0];
 
-  return enriched.filter((p) => {
-    const itemLocale = p.lang ? normalizeLocale(p.lang) : DEFAULT_LOCALE;
+      return {
+        ...post,
+        category: preferredCategory?.name,
+        lang:
+          restMatch?.lang?.toLowerCase() ??
+          detectLocaleFromUri(restMatch?.link ?? post.uri, post.slug) ??
+          post.lang,
+        translations: mapTranslationsMap(restMatch?.translations, restById),
+      };
+    }),
+    ...restPosts
+      .filter((post) => !graphqlIds.has(post.id) && !graphqlSlugs.has(post.slug))
+      .map(mapRestPost),
+  ];
+
+  return enriched.filter((post) => {
+    const itemLocale = post.lang ? normalizeLocale(post.lang) : DEFAULT_LOCALE;
     return itemLocale === locale;
   });
 }
