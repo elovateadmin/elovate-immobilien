@@ -1113,7 +1113,7 @@ const DE_CONTENT: HomeContentData = {
     emergencyNumberPrefix: "Notfallnummer:",
     emergencyNumberValue: "[Notfallnummer]",
     form: {
-      title: "Angebot anfordern",
+      title: "Angebots-Anfrage",
       personalInformationLegend: "Persönliche Angaben *",
       firstNameLabel: "Vorname",
       familyNameLabel: "Nachname",

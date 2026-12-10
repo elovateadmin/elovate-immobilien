@@ -731,7 +731,10 @@ function mergeAcfIntoHomeContent(
     "contact_emergency_number",
     content.contact.emergencyNumberValue,
   );
-  content.contact.form.title = str("contact_form_title", content.contact.form.title);
+  content.contact.form.title =
+    locale === "de"
+      ? base.contact.form.title
+      : str("contact_form_title", content.contact.form.title);
   content.contact.form.submitLabel = str(
     "contact_form_submit",
     content.contact.form.submitLabel,
