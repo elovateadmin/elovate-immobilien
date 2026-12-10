@@ -16,7 +16,11 @@ export type Post = {
   translations?: Partial<Record<Locale, string>>;
   author: { node: { name: string } } | null;
   featuredImage: {
-    node: { sourceUrl: string; altText: string | null };
+    node: {
+      sourceUrl: string;
+      altText: string | null;
+      title?: string | null;
+    };
   } | null;
 };
 

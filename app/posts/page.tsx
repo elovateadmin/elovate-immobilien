@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, ViewTransition } from "react";
-import { BlogNewsletter } from "../blog-newsletter";
 import { HomeFooter } from "../home-footer";
 import { HomeHeader } from "../home-interactions";
 import { getRequestLocale } from "../lib/locale";
@@ -33,10 +32,88 @@ export default function PostsPage({
     >
       <Suspense
         fallback={
-          <div className="home-page blog-page loading-state">
+          <div className="home-page blog-page journal-loading-page">
             <HomeHeader theme="light" active="Blog" />
-            <main className="home-container" style={{ paddingBlock: "120px" }}>
-              <p>Loading journal...</p>
+            <main
+              id="main-content"
+              className="journal-loading-content"
+              aria-busy="true"
+              aria-label="Loading journal"
+            >
+              <section className="blog-hero-section" aria-hidden="true">
+                <div className="home-container">
+                  <span className="blog-loading-skeleton journal-loading-eyebrow" />
+                  <div className="blog-hero-split">
+                    <div className="journal-loading-heading">
+                      <span className="blog-loading-skeleton journal-loading-heading-line journal-loading-heading-line-long" />
+                      <span className="blog-loading-skeleton journal-loading-heading-line journal-loading-heading-line-short" />
+                    </div>
+                    <div className="journal-loading-copy">
+                      <span className="blog-loading-skeleton" />
+                      <span className="blog-loading-skeleton" />
+                      <span className="blog-loading-skeleton journal-loading-copy-line-short" />
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section
+                className="blog-featured-section"
+                aria-hidden="true"
+              >
+                <div className="home-container">
+                  <div className="blog-featured-card">
+                    <div className="blog-loading-skeleton journal-loading-featured-media" />
+                    <div className="blog-featured-content journal-loading-featured-content">
+                      <span className="blog-loading-skeleton journal-loading-featured-tag" />
+                      <div className="journal-loading-featured-title">
+                        <span className="blog-loading-skeleton" />
+                        <span className="blog-loading-skeleton journal-loading-featured-title-line-short" />
+                      </div>
+                      <div className="journal-loading-lines">
+                        <span className="blog-loading-skeleton" />
+                        <span className="blog-loading-skeleton" />
+                        <span className="blog-loading-skeleton journal-loading-copy-line-short" />
+                      </div>
+                      <div className="blog-featured-meta">
+                        <span className="blog-loading-skeleton journal-loading-featured-meta" />
+                        <span className="blog-loading-skeleton journal-loading-featured-link" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="blog-latest-section" aria-hidden="true">
+                <div className="home-container">
+                  <div className="blog-latest-header journal-loading-latest-header">
+                    <span className="blog-loading-skeleton journal-loading-latest-title" />
+                    <span className="blog-loading-skeleton journal-loading-count" />
+                  </div>
+                  <div className="blog-category-filters journal-loading-filters">
+                    <span className="blog-loading-skeleton journal-loading-filter-all" />
+                    <span className="blog-loading-skeleton journal-loading-filter" />
+                    <span className="blog-loading-skeleton journal-loading-filter" />
+                  </div>
+                  <div className="blog-card-grid">
+                    {Array.from({ length: 3 }, (_, index) => (
+                      <article className="blog-card" key={index}>
+                        <div className="blog-loading-skeleton journal-loading-card-media" />
+                        <div className="blog-card-content journal-loading-card-content">
+                          <span className="blog-loading-skeleton journal-loading-card-category" />
+                          <span className="blog-loading-skeleton journal-loading-card-title" />
+                          <span className="blog-loading-skeleton journal-loading-card-title journal-loading-card-title-short" />
+                          <div className="journal-loading-lines">
+                            <span className="blog-loading-skeleton" />
+                            <span className="blog-loading-skeleton journal-loading-copy-line-short" />
+                          </div>
+                          <span className="blog-loading-skeleton journal-loading-card-meta" />
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
             </main>
             <HomeFooter />
           </div>
@@ -130,15 +207,6 @@ async function PostsArchive({
                     priority
                     unoptimized
                   />
-                  <div className="blog-blueprint-badge" aria-hidden="true">
-                    <Image
-                      src="/images/faq-texture.jpg"
-                      alt=""
-                      width={180}
-                      height={100}
-                      unoptimized
-                    />
-                  </div>
                 </Link>
                 <div className="blog-featured-content">
                   <span className="blog-featured-tag">
@@ -196,8 +264,6 @@ async function PostsArchive({
           copy={blogCopy}
         />
 
-        {/* Newsletter Callout */}
-        <BlogNewsletter locale={locale} copy={blogCopy} />
       </main>
 
       <HomeFooter site={site} content={content} locale={locale} />

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
-import { BlogNewsletter } from "../../blog-newsletter";
 import { HomeFooter } from "../../home-footer";
 import { HomeHeader } from "../../home-interactions";
 import { getRequestLocale } from "../../lib/locale";
@@ -11,6 +10,22 @@ import {
   getHomeWordPressData,
   getWordPressPostBySlug,
 } from "../../lib/wordpress";
+
+function prepareWordPressPostContent(content: string): string {
+  return content.replace(
+    /<object\b(?=[^>]*\bclass=["'][^"']*\bwp-block-file__embed\b[^"']*["'])[^>]*>/gi,
+    (objectTag) =>
+      objectTag
+        .replace(
+          /\s+hidden(?=\s|=|>)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i,
+          "",
+        )
+        .replace(
+          /\s+data-wp-bind--hidden=(?:"[^"]*"|'[^']*'|[^\s>]+)/i,
+          "",
+        ),
+  );
+}
 
 export default function PostPage({
   params,
@@ -35,10 +50,67 @@ export default function PostPage({
     >
       <Suspense
         fallback={
-          <div className="home-page blog-page loading-state">
+          <div className="home-page blog-page single-post-page article-loading-page">
             <HomeHeader theme="light" active="Blog" />
-            <main className="home-container" style={{ paddingBlock: "120px" }}>
-              <p>Loading article...</p>
+            <main
+              id="main-content"
+              className="article-loading-content"
+              aria-busy="true"
+              aria-label="Loading article"
+            >
+              <article className="single-article">
+                <header className="single-article-header">
+                  <div className="home-container single-article-container">
+                    <span
+                      className="blog-loading-skeleton article-loading-back"
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="article-loading-title"
+                      aria-hidden="true"
+                    >
+                      <span className="blog-loading-skeleton article-loading-title-line article-loading-title-line-long" />
+                      <span className="blog-loading-skeleton article-loading-title-line article-loading-title-line-short" />
+                    </div>
+                    <div
+                      className="single-article-meta-row article-loading-meta"
+                      aria-hidden="true"
+                    >
+                      <span className="blog-loading-skeleton article-loading-category" />
+                      <span className="blog-loading-skeleton article-loading-byline" />
+                    </div>
+                  </div>
+                </header>
+
+                <div className="home-container single-article-container">
+                  <div className="single-article-cover">
+                    <div
+                      className="blog-loading-skeleton article-loading-image"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className="blog-loading-skeleton article-loading-caption"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  className="home-container single-body-container article-loading-body"
+                  aria-hidden="true"
+                >
+                  <div className="article-loading-paragraph">
+                    <span className="blog-loading-skeleton" />
+                    <span className="blog-loading-skeleton" />
+                    <span className="blog-loading-skeleton article-loading-line-short" />
+                  </div>
+                  <div className="article-loading-paragraph">
+                    <span className="blog-loading-skeleton" />
+                    <span className="blog-loading-skeleton" />
+                    <span className="blog-loading-skeleton article-loading-line-medium" />
+                  </div>
+                </div>
+              </article>
             </main>
             <HomeFooter />
           </div>
@@ -78,6 +150,7 @@ async function PostContent({
   const blogCopy = content.blog;
   const relatedPosts = postResult.relatedPosts;
   const image = post.featuredImage?.node;
+  const imageTitle = image?.title?.trim();
 
   return (
     <div className="home-page blog-page single-post-page">
@@ -133,19 +206,12 @@ async function PostContent({
                   priority
                   unoptimized
                 />
-                <div className="blog-blueprint-badge" aria-hidden="true">
-                  <Image
-                    src="/images/faq-texture.jpg"
-                    alt=""
-                    width={180}
-                    height={100}
-                    unoptimized
-                  />
-                </div>
               </div>
-              <figcaption className="single-article-caption">
-                {blogCopy.coverCaption}
-              </figcaption>
+              {imageTitle && (
+                <figcaption className="single-article-caption">
+                  {imageTitle}
+                </figcaption>
+              )}
             </figure>
           </div>
 
@@ -153,7 +219,9 @@ async function PostContent({
           <div className="home-container single-body-container">
             <div
               className="single-article-body"
-              dangerouslySetInnerHTML={{ __html: post.content }}
+              dangerouslySetInnerHTML={{
+                __html: prepareWordPressPostContent(post.content),
+              }}
             />
 
             {/* Next Chapter CTA Box */}
@@ -276,8 +344,6 @@ async function PostContent({
           </section>
         )}
 
-        {/* Newsletter Section */}
-        <BlogNewsletter locale={locale} copy={blogCopy} />
       </main>
 
       <HomeFooter site={site} content={content} locale={locale} />

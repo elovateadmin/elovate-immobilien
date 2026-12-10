@@ -11,6 +11,8 @@ import {
 } from "../lib/i18n";
 import { formatPostDate, getPostExcerpt, type Post } from "../lib/posts";
 
+const ARTICLES_PER_PAGE = 6;
+
 export function BlogArchiveClient({
   posts,
   categories,
@@ -35,8 +37,14 @@ export function BlogArchiveClient({
   const filteredPosts = !selectedCategory
     ? posts
     : posts.filter(
-      (p) => p.category?.toLowerCase() === selectedCategory.toLowerCase(),
-    );
+        (p) => p.category?.toLowerCase() === selectedCategory.toLowerCase(),
+      );
+  const totalPages = Math.ceil(filteredPosts.length / ARTICLES_PER_PAGE);
+  const activePage = Math.min(currentPage, Math.max(totalPages, 1));
+  const visiblePosts = filteredPosts.slice(
+    (activePage - 1) * ARTICLES_PER_PAGE,
+    activePage * ARTICLES_PER_PAGE,
+  );
 
   const countString = String(filteredPosts.length).padStart(2, "0");
   const countLabel =
@@ -84,9 +92,9 @@ export function BlogArchiveClient({
           ))}
         </div>
 
-        {filteredPosts.length > 0 ? (
+        {visiblePosts.length > 0 ? (
           <div className="blog-card-grid">
-            {filteredPosts.map((post) => {
+            {visiblePosts.map((post) => {
               const image = post.featuredImage?.node;
               return (
                 <article className="blog-card" key={post.id}>
@@ -143,26 +151,32 @@ export function BlogArchiveClient({
           <p className="blog-empty-state">{resolved.emptyCategory}</p>
         )}
 
-        <nav className="blog-pagination" aria-label="Pagination">
-          {[1, 2, 3].map((pageNum) => (
-            <button
-              key={pageNum}
-              type="button"
-              className={currentPage === pageNum ? "is-active" : ""}
-              onClick={() => setCurrentPage(pageNum)}
-              aria-current={currentPage === pageNum ? "page" : undefined}
-            >
-              {pageNum}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="blog-pagination-next"
-            onClick={() => setCurrentPage((p) => Math.min(3, p + 1))}
-          >
-            {resolved.nextLabel} <span aria-hidden="true">→</span>
-          </button>
-        </nav>
+        {totalPages > 1 && (
+          <nav className="blog-pagination" aria-label="Pagination">
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  className={activePage === pageNum ? "is-active" : ""}
+                  onClick={() => setCurrentPage(pageNum)}
+                  aria-current={activePage === pageNum ? "page" : undefined}
+                >
+                  {pageNum}
+                </button>
+              ),
+            )}
+            {activePage < totalPages && (
+              <button
+                type="button"
+                className="blog-pagination-next"
+                onClick={() => setCurrentPage(activePage + 1)}
+              >
+                {resolved.nextLabel} <span aria-hidden="true">→</span>
+              </button>
+            )}
+          </nav>
+        )}
       </div>
     </section>
   );

@@ -150,7 +150,11 @@ type WpRestItem = {
   acf?: Record<string, unknown> | unknown[];
   _embedded?: {
     author?: Array<{ name?: string }>;
-    "wp:featuredmedia"?: Array<{ source_url?: string; alt_text?: string }>;
+    "wp:featuredmedia"?: Array<{
+      source_url?: string;
+      alt_text?: string;
+      title?: { rendered?: string };
+    }>;
     "wp:term"?: Array<Array<{ name?: string; slug?: string; taxonomy?: string }>>;
   };
 };
@@ -343,6 +347,55 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 2500): Promise<T
     console.error(`[wordpress] Request to ${url} failed.`, error);
     return null;
   }
+}
+
+async function fetchAllWordPressPosts(
+  locale: Locale,
+): Promise<WpRestItem[] | null> {
+  const perPage = 100;
+  const posts: WpRestItem[] = [];
+  let totalPages = 1;
+
+  for (let page = 1; page <= totalPages; page += 1) {
+    const url = `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=${perPage}&page=${page}&lang=${locale}`;
+
+    try {
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) {
+        console.error(
+          `[wordpress] Request to ${url} failed with HTTP ${response.status}.`,
+        );
+        return null;
+      }
+
+      const pagePosts = (await response.json()) as WpRestItem[];
+      if (!Array.isArray(pagePosts)) {
+        console.error(`[wordpress] Expected an array of posts from ${url}.`);
+        return null;
+      }
+      posts.push(...pagePosts);
+
+      const totalPagesHeader = response.headers.get("X-WP-TotalPages");
+      const reportedTotalPages =
+        totalPagesHeader === null ? Number.NaN : Number(totalPagesHeader);
+      if (Number.isFinite(reportedTotalPages)) {
+        totalPages = reportedTotalPages;
+      } else {
+        totalPages = pagePosts.length === perPage ? page + 1 : page;
+      }
+    } catch (error) {
+      if (isNextPrerenderControlFlowError(error)) {
+        throw error;
+      }
+      console.error(`[wordpress] Request to ${url} failed.`, error);
+      return null;
+    }
+  }
+
+  return posts;
 }
 
 async function fetchMediaUrlByDatabaseId(id: number): Promise<string | null> {
@@ -1034,6 +1087,9 @@ function enrichPostsWithRestAndFilter(
             node: {
               sourceUrl: featuredMedia.source_url,
               altText: featuredMedia.alt_text ?? null,
+              title:
+                decodeBasicEntities(featuredMedia.title?.rendered ?? "").trim() ||
+                null,
             },
           }
         : null,
@@ -1554,14 +1610,12 @@ export async function getWordPressPosts(
           fetchPolicy: "no-cache",
         })
         .catch(() => null),
-      fetchJsonWithTimeout<WpRestItem[]>(
-        `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=50&lang=${activeLocale}`,
-      ),
+      fetchAllWordPressPosts(activeLocale),
     ]);
 
     return enrichPostsWithRestAndFilter(
       graphqlRes?.data?.posts?.nodes ?? [],
-      Array.isArray(restPosts) ? restPosts : [],
+      restPosts ?? [],
       activeLocale,
     );
   } catch {
@@ -1604,6 +1658,7 @@ export async function getWordPressPostBySlug(
                   node {
                     sourceUrl
                     altText
+                    title
                   }
                 }
               }
@@ -1634,10 +1689,26 @@ export async function getWordPressPostBySlug(
       const restMatch =
         (gp.databaseId ? restById.get(gp.databaseId) : undefined) ??
         restBySlug.get(gp.slug);
+      const restFeaturedMedia =
+        restMatch?._embedded?.["wp:featuredmedia"]?.[0];
       const cats = gp.categories?.nodes ?? [];
       const preferred = cats.find((c) => c.slug !== "uncategorized") ?? cats[0];
       post = {
         ...gp,
+        featuredImage: gp.featuredImage?.node
+          ? {
+              node: {
+                ...gp.featuredImage.node,
+                title:
+                  gp.featuredImage.node.title?.trim() ||
+                  (restFeaturedMedia?.title?.rendered
+                    ? decodeBasicEntities(
+                        restFeaturedMedia.title.rendered,
+                      ).trim()
+                    : null),
+              },
+            }
+          : gp.featuredImage,
         category: preferred?.name ?? undefined,
         lang:
           restMatch?.lang?.toLowerCase() ??
@@ -1674,6 +1745,9 @@ export async function getWordPressPostBySlug(
               node: {
                 sourceUrl: featuredMedia.source_url,
                 altText: featuredMedia.alt_text ?? null,
+                title:
+                  decodeBasicEntities(featuredMedia.title?.rendered ?? "").trim() ||
+                  null,
               },
             }
           : null,

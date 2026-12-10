@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
     },
   },
   experimental: {
+    serverComponentsHmrCache: false,
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
 };
