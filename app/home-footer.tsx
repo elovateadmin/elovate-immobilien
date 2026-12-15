@@ -47,7 +47,6 @@ export function HomeFooter({
       links: site?.socialLinks ?? DEFAULT_SOCIAL_LINKS,
     },
   ];
-
   const legalLinks = site?.legalLinks ?? DEFAULT_LEGAL_LINKS;
 
   return (
@@ -117,7 +116,7 @@ export function HomeFooter({
           <span>
             © 2026 {siteTitle}. {footerCopy.copyrightSuffix}
           </span>
-          <nav aria-label="Legal">
+          <nav aria-label={activeLocale === "de" ? "Rechtliches" : "Legal"}>
             {legalLinks.map(({ label, href, target }) => (
               <Link
                 href={href}
