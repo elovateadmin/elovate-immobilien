@@ -14,6 +14,7 @@ import {
   HomeHeader,
   HomeMotion,
   PartnerCarousel,
+  QuickContactForm,
   ServiceSelector,
 } from "./home-interactions";
 import { HomeFooter } from "./home-footer";
@@ -66,7 +67,7 @@ function HomeView({
           <div className="home-button-row">
             <a
               className="home-button home-button-light"
-              href={content.hero.primaryCtaHref || "/contact"}
+              href={content.hero.primaryCtaHref || "/request-a-proposal"}
             >
               {content.hero.primaryCta}
             </a>
@@ -482,10 +483,12 @@ function HomeView({
                       <span>{content.contact.addressLine2}</span>
                     </dd>
                   </div>
-                  <div>
-                    <dt>{content.contact.hoursLabel}</dt>
-                    <dd>{content.contact.hoursValue}</dd>
-                  </div>
+                  {!content.contact.hoursValue.startsWith("[") && (
+                    <div>
+                      <dt>{content.contact.hoursLabel}</dt>
+                      <dd>{content.contact.hoursValue}</dd>
+                    </div>
+                  )}
                 </dl>
                 <div className="home-contact-map-column">
                   <div className="home-map">
@@ -496,17 +499,20 @@ function HomeView({
                       sizes="(max-width: 760px) 100vw, 50vw"
                     />
                   </div>
-                  <div className="home-emergency">
-                    <h4>{content.contact.emergencyTitle}</h4>
-                    <p>{content.contact.emergencyDescription}</p>
-                    <strong>
-                      {content.contact.emergencyNumberPrefix}{" "}
-                      {content.contact.emergencyNumberValue}
-                    </strong>
-                  </div>
+                  {!content.contact.emergencyNumberValue.startsWith("[") && (
+                    <div className="home-emergency">
+                      <h4>{content.contact.emergencyTitle}</h4>
+                      <p>{content.contact.emergencyDescription}</p>
+                      <strong>
+                        {content.contact.emergencyNumberPrefix}{" "}
+                        {content.contact.emergencyNumberValue}
+                      </strong>
+                    </div>
+                  )}
                 </div>
               </div>
             </aside>
+            <QuickContactForm copy={content.contact.quickForm} />
           </div>
         </div>
       </section>

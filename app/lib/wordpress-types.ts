@@ -49,12 +49,14 @@ export function getDefaultHeaderLinks(locale: Locale = DEFAULT_LOCALE): NavLinkI
   if (locale === "de") {
     return [
       { label: "Über uns", href: "/about" },
+      { label: "Unsere Leistungen", href: "/unsere-leistungen" },
       { label: "Blog", href: "/posts" },
       { label: "Kontakt", href: "/contact" },
     ];
   }
   return [
     { label: "About us", href: "/about" },
+    { label: "Services", href: "/unsere-leistungen" },
     { label: "Blog", href: "/posts" },
     { label: "Contact us", href: "/contact" },
   ];
@@ -63,7 +65,7 @@ export function getDefaultHeaderLinks(locale: Locale = DEFAULT_LOCALE): NavLinkI
 export function getDefaultFooterMenuLinks(locale: Locale = DEFAULT_LOCALE): NavLinkItem[] {
   if (locale === "de") {
     return [
-      { label: "Leistungen", href: "/#services" },
+      { label: "Leistungen", href: "/unsere-leistungen" },
       { label: "So funktioniert es", href: "/#how-it-works" },
       { label: "Partner", href: "/#partners" },
       { label: "Referenzen", href: "/#stories" },
@@ -73,7 +75,7 @@ export function getDefaultFooterMenuLinks(locale: Locale = DEFAULT_LOCALE): NavL
     ];
   }
   return [
-    { label: "Services", href: "/#services" },
+    { label: "Services", href: "/unsere-leistungen" },
     { label: "How it works", href: "/#how-it-works" },
     { label: "Partners", href: "/#partners" },
     { label: "Testimonials", href: "/#stories" },
@@ -86,17 +88,15 @@ export function getDefaultFooterMenuLinks(locale: Locale = DEFAULT_LOCALE): NavL
 export function getDefaultLegalLinks(locale: Locale = DEFAULT_LOCALE): NavLinkItem[] {
   if (locale === "de") {
     return [
-      { label: "AGB", href: "/#contact" },
-      { label: "Datenschutz", href: "/#contact" },
-      { label: "Cookie-Richtlinie / Einstellungen", href: "/#contact" },
-      { label: "Impressum", href: "/#contact" },
+      { label: "Impressum", href: "/impressum" },
+      { label: "AGB", href: "/terms-conditions" },
+      { label: "Datenschutzerklärung", href: "/privacy-policy" },
     ];
   }
   return [
-    { label: "Terms & Conditions", href: "/#contact" },
-    { label: "Privacy Policy", href: "/#contact" },
-    { label: "Cookie Policy / Cookie Settings", href: "/#contact" },
-    { label: "Imprint", href: "/#contact" },
+    { label: "Imprint", href: "/impressum" },
+    { label: "Terms & Conditions", href: "/terms-conditions" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
   ];
 }
 

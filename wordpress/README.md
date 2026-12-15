@@ -13,6 +13,7 @@ Copie o arquivo [`elovate-headless-polylang.php`](./elovate-headless-polylang.ph
 `wp-content/mu-plugins/elovate-headless-polylang.php` *(crie a pasta `mu-plugins` se não existir)*.
 
 Isso faz automaticamente com que `/wp-json/wp/v2/posts` e `/wp-json/wp/v2/pages` exponham `lang`, `translations` (linkando o slug EN <-> DE entre si) e o filtro `?lang=en` / `?lang=de` mesmo no Polylang gratuito.
+O mesmo arquivo também registra `/wp-json/elovate/v1/contact`, que recebe os formulários de contato geral e de solicitação de orçamento e envia as mensagens para `info@elovate-immobilien.de`. O endpoint aplica validação, honeypot, verificação de origem e limite de envios por IP. Copie a versão atualizada do arquivo para o WordPress publicado para habilitar o envio.
 
 ## 3. Importar todos os campos da Home no ACF (1 clique)
 No painel do WordPress:
@@ -23,12 +24,13 @@ No painel do WordPress:
    - Campos deixados em branco continuam usando os textos padrão já traduzidos no Next.js.
    - Se preferir não usar duas páginas pelo Polylang na Home, você também pode criar campos com sufixo `_en` / `_de` na mesma página `home`.
    - Na seção **Numbers**, o ACF da página Home guarda o título e os textos descritivos. Cada métrica vem de um item publicado do CPT `numbers`: o título do post é o label e o campo `numbersValue`, do grupo GraphQL `NumbersAcf`, é o valor.
+   - Na seção **About Us**, o repeater **Leadership Team** permite adicionar nome, cargo, foto e URL do LinkedIn de cada integrante.
    - Para essa consulta, deixe o CPT exposto no WPGraphQL com o nome singular `NumberCPT` e plural `NumbersCPT`. O front lista os IDs pela REST API e consulta os valores individuais pelo GraphQL para manter os idiomas separados.
 
 ## 4. Posts, Páginas e Menus por idioma
 * **Posts (`/posts` e seção Journal na Home):** Ao publicar posts no Polylang marcando o idioma `English` ou `Deutsch`, o botão da navbar filtra e exibe automaticamente apenas os posts do idioma selecionado. Ao trocar de idioma dentro de um artigo que possui tradução vinculada, o site navega automaticamente para a versão traduzida.
 * **Menus:** Crie menus nomeados com sufixo do idioma (ex.: `Primary EN` / `Primary DE`, `Footer EN` / `Footer DE`) caso queira sobrescrever os links padrão da navbar e do rodapé pelo WP Admin.
-* **Páginas Legais:** Páginas publicadas com slugs `terms-and-conditions` / `agb`, `privacy-policy` / `datenschutz`, `cookie-policy` / `cookie-richtlinie`, `imprint` / `impressum` passam a abrir automaticamente em `/pages/[slug]`.
+* **Páginas legais:** O front garante os links para `/impressum`, `/terms-conditions` e `/privacy-policy`, que são páginas locais e não dependem de páginas publicadas no WordPress.
 
 ## 5. Campos ACF da Homepage no front
 O front consulta o grupo GraphQL `homepage` diretamente na página traduzida (`homepage` em inglês, `startseite` em alemão). Os campos ACF devem estar habilitados em **Show in GraphQL**. Se também quiser consumir os campos pela REST API, habilite **Show in REST API** nas configurações do grupo; sem isso, a resposta REST contém `acf: []`.

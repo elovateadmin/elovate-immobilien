@@ -165,38 +165,47 @@ function AboutView({
           </div>
         </section>
 
-        {/* People Behind the Properties */}
+        {/* Leadership */}
         <section className="home-section about-people-section">
           <div className="home-container">
             <div className="home-section-heading">
               <h2>
-                <span>{about.peopleHeadingTop}</span>
-                <em>{about.peopleHeadingEmphasis}</em>
+                <span>{about.teamHeading}</span>
               </h2>
             </div>
-
-            <div className="about-people-grid">
-              <div className="about-people-copy">
-                <p className="about-people-lead">{about.peopleIntro}</p>
-                <div className="about-people-sub">
-                  <h3>{about.peopleSubheading}</h3>
-                  <p>{about.peopleBody}</p>
-                </div>
-              </div>
-
-              <div className="about-people-spotlight">
-                <div className="about-team-card">
-                  <span className="about-team-eyebrow">
-                    {about.teamCardEyebrow}
-                  </span>
-                  <div className="about-team-title">
-                    <span>{about.teamCardTitleTop}</span>
-                    <em>{about.teamCardTitleEmphasis}</em>
+            <div className="about-team-grid">
+              {about.teamMembers.map((member) => (
+                <article className="about-team-member" key={member.name}>
+                  <div className="about-team-member-photo">
+                    <Image
+                      src={member.image}
+                      alt={member.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
+                      unoptimized={!member.image.startsWith("/")}
+                    />
                   </div>
-                  <p className="about-team-note">{about.teamCardNote}</p>
-                </div>
-                <p className="about-team-caption">{about.teamCardCaption}</p>
-              </div>
+                  <div className="about-team-member-info">
+                    <div>
+                      <h3>{member.name}</h3>
+                      <p>{member.role}</p>
+                    </div>
+                    {member.linkedinUrl && (
+                      <a
+                        aria-label={`${member.name} on LinkedIn`}
+                        className="about-team-linkedin"
+                        href={member.linkedinUrl}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <span className="linkedin-mark" aria-hidden="true">
+                          in
+                        </span>
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>

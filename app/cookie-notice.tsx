@@ -20,13 +20,16 @@ const GERMAN_PAGE_SLUGS = new Set([
   "datenschutz",
   "impressum",
   "startseite",
+  "privacy-policy",
+  "terms-conditions",
+  "unsere-leistungen",
 ]);
 
 const COPY = {
   en: {
     title: "Your privacy matters",
     message:
-      "We use an essential cookie to remember your language preference. Read our privacy and cookie policies to learn more.",
+      "We use essential cookies to remember your language preference and privacy-notice selection.",
     linksLabel: "Legal information",
     privacy: "Privacy policy",
     cookies: "Cookie policy",
@@ -36,7 +39,7 @@ const COPY = {
   de: {
     title: "Ihre Privatsphäre ist uns wichtig",
     message:
-      "Wir verwenden ein erforderliches Cookie, um Ihre Spracheinstellung zu speichern. Weitere Informationen finden Sie in unserer Datenschutzerklärung und Cookie-Richtlinie.",
+      "Wir verwenden erforderliche Cookies, um Ihre Spracheinstellung und Ihre Auswahl im Datenschutzhinweis zu speichern.",
     linksLabel: "Rechtliche Informationen",
     privacy: "Datenschutzerklärung",
     cookies: "Cookie-Richtlinie",
@@ -103,14 +106,14 @@ export function CookieNotice() {
   const legalPages =
     locale === "de"
       ? [
-          { href: "/pages/datenschutz", label: copy.privacy },
-          { href: "/pages/cookie-richtlinie", label: copy.cookies },
-          { href: "/pages/impressum", label: copy.imprint },
+          { href: "/privacy-policy", label: copy.privacy },
+          { href: "/privacy-policy#cookies", label: copy.cookies },
+          { href: "/impressum", label: copy.imprint },
         ]
       : [
-          { href: "/pages/privacy-policy", label: copy.privacy },
-          { href: "/pages/cookie-policy", label: copy.cookies },
-          { href: "/pages/imprint", label: copy.imprint },
+          { href: "/privacy-policy", label: copy.privacy },
+          { href: "/privacy-policy#cookies", label: copy.cookies },
+          { href: "/impressum", label: copy.imprint },
         ];
 
   return (

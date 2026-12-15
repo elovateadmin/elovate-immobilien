@@ -104,8 +104,12 @@ export function HomeFooter({
                 <br />
                 {contact.addressLine2}
               </p>
-              <span>{footerCopy.hoursLabel}</span>
-              <p>{contact.hoursValue}</p>
+              {!contact.hoursValue.startsWith("[") && (
+                <>
+                  <span>{footerCopy.hoursLabel}</span>
+                  <p>{contact.hoursValue}</p>
+                </>
+              )}
             </div>
           </div>
         </div>

@@ -17,6 +17,7 @@ import {
   getDefaultHomeContent,
   type HomeContactFormCopy,
   type HomeContentData,
+  type HomeQuickContactCopy,
   type HomeServiceOption,
   type Locale,
 } from "./lib/i18n";
@@ -106,6 +107,7 @@ export function HomeHeader({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const [isSwitching, startSwitchTransition] = useTransition();
   const [pendingLocale, setPendingLocale] = useState<Locale | null>(null);
   const activeLocale = isSwitching && pendingLocale ? pendingLocale : resolvedLocale;
@@ -153,7 +155,7 @@ export function HomeHeader({
     });
   }
 
-  const links = (navLinks.length > 0 ? navLinks : DEFAULT_HEADER_LINKS).map(
+  const sourceLinks = (navLinks.length > 0 ? navLinks : DEFAULT_HEADER_LINKS).map(
     (link) =>
       link.href === "/#contact" ||
       link.href === "#contact" ||
@@ -161,6 +163,25 @@ export function HomeHeader({
         ? { ...link, href: "/contact" }
         : link,
   );
+  const links = sourceLinks.filter(
+    ({ href, label }) =>
+      href !== "/contact" &&
+      !/^(contact us|contact|kontakt|angebots[- ]?anfrage|request (a )?(custom )?proposal)$/i.test(
+        label.trim(),
+      ),
+  );
+  if (
+    !links.some(
+      ({ href, label }) =>
+        href === "/unsere-leistungen" ||
+        /^(services|unsere leistungen)$/i.test(label.trim()),
+    )
+  ) {
+    links.push({
+      label: resolvedLocale === "de" ? "Unsere Leistungen" : "Services",
+      href: "/unsere-leistungen",
+    });
+  }
   const resolvedColorLogo = siteLogoUrl || "/images/logo-color.png";
 
   return (
@@ -190,15 +211,17 @@ export function HomeHeader({
           {links.map(({ label, href, target }) => {
             const isActive =
               active === label ||
-              (active === "Contact" && href === "/contact") ||
               (active === "Blog" && href === "/posts") ||
               (active === "About us" &&
                 (href === "/about" ||
                   label.toLowerCase().includes("about") ||
-                  label.toLowerCase().includes("über")));
+                  label.toLowerCase().includes("über"))) ||
+              (active === "Services" && href === "/unsere-leistungen");
             const isInternalRoute =
               href.startsWith("/about") ||
               href.startsWith("/contact") ||
+              href.startsWith("/request-a-proposal") ||
+              href.startsWith("/unsere-leistungen") ||
               href.startsWith("/posts") ||
               href.startsWith("/pages") ||
               href === "/";
@@ -216,6 +239,53 @@ export function HomeHeader({
               </Link>
             );
           })}
+          <div
+            className="home-nav-dropdown"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setContactMenuOpen(false);
+            }}
+          >
+            <button
+              aria-controls="home-contact-menu"
+              aria-expanded={contactMenuOpen}
+              className={`home-nav-dropdown-toggle${active === "Contact" || active === "Request a proposal" ? " is-active" : ""}`}
+              onClick={() => setContactMenuOpen((open) => !open)}
+              type="button"
+            >
+              {resolvedLocale === "de" ? "Kontakt" : "Contact"}
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
+            {contactMenuOpen && (
+              <div className="home-nav-dropdown-menu" id="home-contact-menu">
+                <Link
+                  aria-current={active === "Contact" ? "page" : undefined}
+                  href="/contact"
+                  onClick={() => {
+                    setContactMenuOpen(false);
+                    setMenuOpen(false);
+                  }}
+                  transitionTypes={["nav-forward"]}
+                >
+                  {resolvedLocale === "de" ? "Kontakt" : "General contact"}
+                </Link>
+                <Link
+                  aria-current={
+                    active === "Request a proposal" ? "page" : undefined
+                  }
+                  href="/request-a-proposal"
+                  onClick={() => {
+                    setContactMenuOpen(false);
+                    setMenuOpen(false);
+                  }}
+                  transitionTypes={["nav-forward"]}
+                >
+                  {resolvedLocale === "de"
+                    ? "Angebotsanfrage"
+                    : "Request a proposal"}
+                </Link>
+              </div>
+            )}
+          </div>
         </nav>
         <div className="home-language-wrap">
           <button
@@ -281,6 +351,100 @@ function GermanFlag() {
   );
 }
 
+export function QuickContactForm({
+  copy,
+}: {
+  copy?: HomeQuickContactCopy;
+}) {
+  const formCopy = copy ?? getDefaultHomeContent("en").contact.quickForm;
+  const [submissionState, setSubmissionState] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setSubmissionState("submitting");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        body: new FormData(form),
+      });
+      const result: unknown = await response.json();
+
+      if (
+        response.ok &&
+        typeof result === "object" &&
+        result !== null &&
+        "status" in result &&
+        result.status === "mail_sent"
+      ) {
+        form.reset();
+        setSubmissionState("success");
+        return;
+      }
+
+      setSubmissionState("error");
+    } catch {
+      setSubmissionState("error");
+    }
+  }
+
+  return (
+    <form className="home-proposal-form home-quick-contact-form" onSubmit={handleSubmit}>
+      <h3>{formCopy.title}</h3>
+      <input name="formType" type="hidden" value="contact" />
+      <div className="contact-form-trap" aria-hidden="true">
+        <label>
+          Website
+          <input autoComplete="off" name="website" tabIndex={-1} />
+        </label>
+      </div>
+      <label>
+        {formCopy.nameLabel}
+        <input autoComplete="name" name="name" required />
+      </label>
+      <label>
+        {formCopy.emailLabel}
+        <input autoComplete="email" name="email" required type="email" />
+      </label>
+      <label>
+        {formCopy.messageLabel}
+        <textarea
+          name="message"
+          placeholder={formCopy.messagePlaceholder}
+          required
+          rows={5}
+        />
+      </label>
+      <p className="home-form-privacy">
+        {formCopy.privacyNote}{" "}
+        <Link href="/privacy-policy">{formCopy.privacyLinkLabel}</Link>.
+      </p>
+      <button
+        className="home-button home-button-primary"
+        disabled={submissionState === "submitting"}
+        type="submit"
+      >
+        {submissionState === "submitting"
+          ? formCopy.submittingLabel
+          : formCopy.submitLabel}
+      </button>
+      {submissionState === "success" && (
+        <p className="home-form-status" role="status">
+          {formCopy.submissionSuccessMessage}
+        </p>
+      )}
+      {submissionState === "error" && (
+        <p className="home-form-status" role="alert">
+          {formCopy.submissionErrorMessage}
+        </p>
+      )}
+    </form>
+  );
+}
+
 export function ContactForm({ copy }: { copy?: HomeContactFormCopy }) {
   const formCopy = copy ?? getDefaultHomeContent("en").contact.form;
   const [submissionState, setSubmissionState] = useState<
@@ -320,6 +484,13 @@ export function ContactForm({ copy }: { copy?: HomeContactFormCopy }) {
   return (
     <form className="home-proposal-form" onSubmit={handleSubmit}>
       <h3>{formCopy.title}</h3>
+      <input name="formType" type="hidden" value="proposal" />
+      <div className="contact-form-trap" aria-hidden="true">
+        <label>
+          Website
+          <input autoComplete="off" name="website" tabIndex={-1} />
+        </label>
+      </div>
       <fieldset className="contact-form-group">
         <legend>{formCopy.personalInformationLegend}</legend>
         <div className="contact-field-grid">
@@ -521,9 +692,9 @@ export function ServiceSelector({
         <div className="home-service-copy" aria-live="polite">
           <h3 lang={locale}>{selectedService.title}</h3>
           <p>{selectedService.description}</p>
-          <a className="home-button home-button-outline" href="/contact">
+          <Link className="home-button home-button-outline" href="/request-a-proposal">
             {ctaLabel}
-          </a>
+          </Link>
         </div>
       </ViewTransition>
       <div className="home-service-nav" role="group" aria-label={ariaLabel}>

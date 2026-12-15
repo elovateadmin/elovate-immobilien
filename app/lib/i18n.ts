@@ -64,6 +64,27 @@ export type HomeContactCountryCode = {
   value: string;
 };
 
+export type HomeQuickContactCopy = {
+  title: string;
+  nameLabel: string;
+  emailLabel: string;
+  messageLabel: string;
+  messagePlaceholder: string;
+  submitLabel: string;
+  submittingLabel: string;
+  submissionSuccessMessage: string;
+  submissionErrorMessage: string;
+  privacyNote: string;
+  privacyLinkLabel: string;
+};
+
+export type AboutTeamMember = {
+  name: string;
+  role: string;
+  image: string;
+  linkedinUrl: string;
+};
+
 export type HomeContactFormCopy = {
   title: string;
   personalInformationLegend: string;
@@ -215,6 +236,7 @@ export type HomeContentData = {
     emergencyDescription: string;
     emergencyNumberPrefix: string;
     emergencyNumberValue: string;
+    quickForm: HomeQuickContactCopy;
     form: HomeContactFormCopy;
   };
   blog: {
@@ -290,6 +312,8 @@ export type HomeContentData = {
     guides: Array<{ title: string; text: string }>;
     peopleHeadingTop: string;
     peopleHeadingEmphasis: string;
+    teamHeading: string;
+    teamMembers: AboutTeamMember[];
     peopleIntro: string;
     peopleSubheading: string;
     peopleBody: string;
@@ -588,17 +612,17 @@ const EN_CONTENT: HomeContentData = {
     headingTop: "Contact",
     headingEmphasis: "Get in touch",
     disclaimer:
-      "Placeholder contact details for illustration only. Actual contact information, business hours, and emergency support channels are confirmed separately.",
+      "Have a question? Send us a message and our team will get back to you.",
     formIntro:
       "Tell us about your property and what you need. Our team will review your enquiry and get back to you.",
     detailsTitle: "Contact details",
     phoneLabel: "Phone",
-    phoneValue: "[Phone number]",
+    phoneValue: "+49 30-23593605",
     emailLabel: "Email",
-    emailValue: "hello@example.com",
+    emailValue: "info@elovate-immobilien.de",
     addressLabel: "Address",
-    addressLine1: "[Street address]",
-    addressLine2: "[City / postcode]",
+    addressLine1: "Kurfürstendamm 96",
+    addressLine2: "10709 Berlin, Germany",
     hoursLabel: "Business hours",
     hoursValue: "[Business hours]",
     mapAlt: "Illustrative service area map",
@@ -607,6 +631,20 @@ const EN_CONTENT: HomeContentData = {
       "Dedicated urgent support is available for existing customers. Please use the placeholder emergency number below only for illustration.",
     emergencyNumberPrefix: "Emergency number:",
     emergencyNumberValue: "[Emergency number]",
+    quickForm: {
+      title: "Send us a message",
+      nameLabel: "Name",
+      emailLabel: "Email",
+      messageLabel: "Message",
+      messagePlaceholder: "How can we help?",
+      submitLabel: "Send message",
+      submittingLabel: "Sending...",
+      submissionSuccessMessage: "Thank you. Your message has been sent.",
+      submissionErrorMessage:
+        "We could not send your message. Please try again or email us directly.",
+      privacyNote: "Please see our",
+      privacyLinkLabel: "Privacy Policy",
+    },
     form: {
       title: "Request a proposal",
       personalInformationLegend: "Personal information *",
@@ -761,6 +799,27 @@ const EN_CONTENT: HomeContentData = {
     ],
     peopleHeadingTop: "People behind the properties",
     peopleHeadingEmphasis: "Personal service starts with people.",
+    teamHeading: "Our leadership",
+    teamMembers: [
+      {
+        name: "Katharina Prahm",
+        role: "CEO",
+        image: "/images/katharina-prahm.jpeg",
+        linkedinUrl: "https://www.linkedin.com/in/katharina-prahm-723a6238b/",
+      },
+      {
+        name: "Marko Witt",
+        role: "COO",
+        image: "/images/marko-witt.jpeg",
+        linkedinUrl: "https://www.linkedin.com/in/marko-witt/",
+      },
+      {
+        name: "Mateus Witt",
+        role: "IT Coordinator",
+        image: "/images/mateus-witt.jpeg",
+        linkedinUrl: "https://www.linkedin.com/in/akamateus/",
+      },
+    ],
     peopleIntro:
       "Property management is a people business. Our approach is built on regular interaction, clear accountability, and a team that cares as much about the building as the people inside it.",
     peopleSubheading: "Meet the team",
@@ -1093,17 +1152,17 @@ const DE_CONTENT: HomeContentData = {
     headingTop: "Kontakt",
     headingEmphasis: "Sprechen Sie mit uns",
     disclaimer:
-      "Beispielhafte Kontaktdaten zur Darstellung. Verbindliche Kontaktdaten, Geschäftszeiten und Notfallnummern werden individuell bestätigt.",
+      "Sie haben eine Frage? Schreiben Sie uns und unser Team meldet sich bei Ihnen.",
     formIntro:
       "Erzählen Sie uns von Ihrer Immobilie und Ihrem Anliegen. Unser Team prüft Ihre Anfrage und meldet sich bei Ihnen.",
     detailsTitle: "Kontaktdaten",
     phoneLabel: "Telefon",
-    phoneValue: "[Telefonnummer]",
+    phoneValue: "+49 30-23593605",
     emailLabel: "E-Mail",
-    emailValue: "hello@example.com",
+    emailValue: "info@elovate-immobilien.de",
     addressLabel: "Adresse",
-    addressLine1: "[Straße & Hausnummer]",
-    addressLine2: "[PLZ / Stadt]",
+    addressLine1: "Kurfürstendamm 96",
+    addressLine2: "10709 Berlin, Deutschland",
     hoursLabel: "Geschäftszeiten",
     hoursValue: "[Geschäftszeiten]",
     mapAlt: "Beispielhafte Karte des Betreuungsgebiets",
@@ -1112,6 +1171,20 @@ const DE_CONTENT: HomeContentData = {
       "Für bestehende Mandate steht eine dringende Erreichbarkeit bei technischen Notfällen bereit. Die folgende Nummer dient nur als Platzhalter.",
     emergencyNumberPrefix: "Notfallnummer:",
     emergencyNumberValue: "[Notfallnummer]",
+    quickForm: {
+      title: "Schreiben Sie uns",
+      nameLabel: "Name",
+      emailLabel: "E-Mail",
+      messageLabel: "Nachricht",
+      messagePlaceholder: "Wie können wir Ihnen helfen?",
+      submitLabel: "Nachricht senden",
+      submittingLabel: "Wird gesendet...",
+      submissionSuccessMessage: "Vielen Dank. Ihre Nachricht wurde gesendet.",
+      submissionErrorMessage:
+        "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt.",
+      privacyNote: "Weitere Informationen finden Sie in unserer",
+      privacyLinkLabel: "Datenschutzerklärung",
+    },
     form: {
       title: "Angebots-Anfrage",
       personalInformationLegend: "Persönliche Angaben *",
@@ -1262,6 +1335,27 @@ const DE_CONTENT: HomeContentData = {
     ],
     peopleHeadingTop: "Menschen hinter den Immobilien",
     peopleHeadingEmphasis: "Persönlicher Service beginnt mit Menschen.",
+    teamHeading: "Unsere Geschäftsleitung",
+    teamMembers: [
+      {
+        name: "Katharina Prahm",
+        role: "CEO",
+        image: "/images/katharina-prahm.jpeg",
+        linkedinUrl: "https://www.linkedin.com/in/katharina-prahm-723a6238b/",
+      },
+      {
+        name: "Marko Witt",
+        role: "COO",
+        image: "/images/marko-witt.jpeg",
+        linkedinUrl: "https://www.linkedin.com/in/marko-witt/",
+      },
+      {
+        name: "Mateus Witt",
+        role: "IT Coordinator",
+        image: "/images/mateus-witt.jpeg",
+        linkedinUrl: "https://www.linkedin.com/in/akamateus/",
+      },
+    ],
     peopleIntro:
       "Immobilienverwaltung ist Vertrauenssache. Unser Ansatz basiert auf regelmäßigem Austausch, klarer Zuständigkeit und einem Team, dem Gebäude und Bewohner gleichermaßen am Herzen liegen.",
     peopleSubheading: "Unser Team",

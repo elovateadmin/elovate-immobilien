@@ -7,6 +7,7 @@ import {
   DEFAULT_LOCALE,
   getDefaultHomeContent,
   normalizeLocale,
+  type AboutTeamMember,
   type HomeContentData,
   type Locale,
 } from "./i18n";
@@ -290,43 +291,20 @@ function buildLegalLinks(
     "policy",
   ]);
   const mappedMenu = mapMenuItems(legalMenu, wpUrl, pages);
-  if (mappedMenu.length > 0) {
-    return mappedMenu;
-  }
-
-  const slugMap: Array<{ label: string; slugs: string[] }> =
-    locale === "de"
-      ? [
-          { label: "AGB", slugs: ["agb", "terms-and-conditions-de", "terms-de", "terms"] },
-          { label: "Datenschutz", slugs: ["datenschutz", "privacy-policy-de", "privacy-de", "privacy-policy"] },
-          {
-            label: "Cookie-Richtlinie / Einstellungen",
-            slugs: ["cookie-richtlinie", "cookie-policy-de", "cookie-policy", "cookies"],
-          },
-          { label: "Impressum", slugs: ["impressum", "imprint-de", "imprint"] },
-        ]
-      : [
-          { label: "Terms & Conditions", slugs: ["terms-and-conditions", "terms", "agb"] },
-          { label: "Privacy Policy", slugs: ["privacy-policy", "privacy", "datenschutz"] },
-          {
-            label: "Cookie Policy / Cookie Settings",
-            slugs: ["cookie-policy", "cookies", "cookie-settings"],
-          },
-          { label: "Imprint", slugs: ["imprint", "impressum"] },
-        ];
-
-  return slugMap.map(({ label, slugs }) => {
-    const matchedPage =
-      pages.find(
-        (p) =>
-          slugs.includes(p.slug.toLowerCase()) &&
-          (!p.lang || p.lang === locale),
-      ) ?? pages.find((p) => slugs.includes(p.slug.toLowerCase()));
-    return {
-      label,
-      href: matchedPage ? `/pages/${matchedPage.slug}` : "/#contact",
-    };
-  });
+  const requiredLinks = getDefaultLegalLinks(locale);
+  const additionalLinks = mappedMenu
+    .filter(
+      ({ label, href }) =>
+        !/^(agb|terms(?:\s*&\s*conditions)?|terms and conditions|datenschutz(?:erklärung)?|privacy policy|impressum|imprint)$/i.test(
+          label.trim(),
+        ) && href !== "/#contact" && href !== "#contact",
+    )
+    .map((link) =>
+      /cookie/i.test(link.label)
+        ? { ...link, href: "/privacy-policy#cookies" }
+        : link,
+    );
+  return [...requiredLinks, ...additionalLinks];
 }
 
 async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 2500): Promise<T | null> {
@@ -454,6 +432,24 @@ function readAcfImageUrl(
       }
     }
   }
+  return undefined;
+}
+
+function readAcfLinkedInUrl(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.trim().length === 0) return undefined;
+
+  try {
+    const url = new URL(value.trim());
+    if (
+      url.protocol === "https:" &&
+      ["linkedin.com", "www.linkedin.com"].includes(url.hostname.toLowerCase())
+    ) {
+      return url.toString();
+    }
+  } catch {
+    return undefined;
+  }
+
   return undefined;
 }
 
@@ -818,6 +814,21 @@ function mergeAcfIntoHomeContent(
     content.about.peopleSubheading,
   );
   content.about.peopleBody = str("about_people_body", content.about.peopleBody);
+  if (Array.isArray(acf.about_team_members)) {
+    const teamMembers = acf.about_team_members.flatMap((item): AboutTeamMember[] => {
+      if (!item || typeof item !== "object") return [];
+      const row = item as Record<string, unknown>;
+      const name = readAcfString(row, "name", locale);
+      const role = readAcfString(row, "role", locale);
+      const image = readAcfImageUrl(row, "photo", locale);
+      const linkedinUrl = readAcfLinkedInUrl(row.linkedin_url);
+      if (!name || !role || !image) return [];
+      return [{ name, role, image, linkedinUrl: linkedinUrl ?? "" }];
+    });
+    if (teamMembers.length > 0) {
+      content.about.teamMembers = teamMembers;
+    }
+  }
   content.about.teamCardEyebrow = str(
     "about_team_card_eyebrow",
     content.about.teamCardEyebrow,
@@ -1130,10 +1141,23 @@ function enrichPostsWithRestAndFilter(
       .map(mapRestPost),
   ];
 
-  return enriched.filter((post) => {
+  return enriched
+    .filter((post) => {
     const itemLocale = post.lang ? normalizeLocale(post.lang) : DEFAULT_LOCALE;
     return itemLocale === locale;
-  });
+    })
+    .sort((a, b) => {
+      const aTime = Date.parse(a.date);
+      const bTime = Date.parse(b.date);
+      const normalizedATime = Number.isFinite(aTime)
+        ? aTime
+        : Number.NEGATIVE_INFINITY;
+      const normalizedBTime = Number.isFinite(bTime)
+        ? bTime
+        : Number.NEGATIVE_INFINITY;
+      if (normalizedATime === normalizedBTime) return 0;
+      return normalizedATime < normalizedBTime ? 1 : -1;
+    });
 }
 
 async function getHomeNumberMetrics(

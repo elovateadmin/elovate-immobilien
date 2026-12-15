@@ -1,5 +1,9 @@
 import { Suspense, ViewTransition } from "react";
-import { ContactForm, HomeHeader, HomeMotion } from "../home-interactions";
+import {
+  HomeHeader,
+  HomeMotion,
+  QuickContactForm,
+} from "../home-interactions";
 import { HomeFooter } from "../home-footer";
 import { LoadingScreen } from "../loading-screen";
 import { getRequestLocale } from "../lib/locale";
@@ -67,7 +71,7 @@ async function ContactPageContent({
               <p className="blog-hero-copy">{contact.formIntro}</p>
             </div>
             <div className="contact-form-shell">
-              <ContactForm copy={contact.form} />
+              <QuickContactForm copy={contact.quickForm} />
             </div>
           </div>
         </section>
