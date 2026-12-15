@@ -22,6 +22,8 @@ No painel do WordPress:
 3. Crie (ou edite) a página **`Home`** em Inglês (`slug: home`) e clique no `+` do Polylang para criar a tradução Alemã (`slug: home-de` ou `startseite`, idioma `de`).
 4. Preencha os campos nas abas (**Hero**, **Numbers**, **Services**, **Properties**, **Partners**, **Testimonials**, **Sustainability**, **FAQ**, **Journal & Blog**, **Contact & Brand**).
    - Campos deixados em branco continuam usando os textos padrão já traduzidos no Next.js.
+   - Em **Contact & Brand**, `Site Title Override` define o título da aba do navegador e `Site Tagline / SEO Description` define a descrição. Se estiverem vazios, o front usa **Configurações -> Geral** do WordPress.
+   - Configure também o **Site Icon** nas configurações de identidade do site no WordPress. O favicon do Next foi removido: o ícone exibido é o `site_icon_url` que o WordPress publicar.
    - Se preferir não usar duas páginas pelo Polylang na Home, você também pode criar campos com sufixo `_en` / `_de` na mesma página `home`.
    - Na seção **Numbers**, o ACF da página Home guarda o título e os textos descritivos. Cada métrica vem de um item publicado do CPT `numbers`: o título do post é o label e o campo `numbersValue`, do grupo GraphQL `NumbersAcf`, é o valor.
    - Na seção **About Us**, o repeater **Leadership Team** permite adicionar nome, cargo, foto e URL do LinkedIn de cada integrante.

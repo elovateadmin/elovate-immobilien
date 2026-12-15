@@ -1250,6 +1250,15 @@
         "required": 0
       },
       {
+        "key": "field_site_tagline",
+        "label": "Site Tagline / SEO Description",
+        "name": "site_tagline",
+        "type": "textarea",
+        "instructions": "Used as the website description in browser and search metadata. Localize this field on each translated homepage.",
+        "rows": 3,
+        "new_lines": ""
+      },
+      {
         "key": "field_footer_description",
         "label": "Footer Brand Description",
         "name": "footer_description",

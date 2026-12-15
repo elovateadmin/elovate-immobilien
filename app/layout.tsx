@@ -7,6 +7,7 @@ import {
   Instrument_Serif,
 } from "next/font/google";
 import "./globals.css";
+import { getRequestLocale } from "./lib/locale";
 import { getCachedSiteMetadata } from "./lib/wordpress";
 import { CookieNotice } from "./cookie-notice";
 
@@ -33,11 +34,12 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const site = await getCachedSiteMetadata();
+  const locale = await getRequestLocale();
+  const site = await getCachedSiteMetadata(locale);
 
   return {
     title: {
-      default: `${site.title} | Strategic Property Management`,
+      default: site.title,
       template: `%s | ${site.title}`,
     },
     description: site.description,

@@ -1455,8 +1455,8 @@ export const getHomeWordPressData = cache(
         ? readAcfString(homeAcf, "site_title", activeLocale)
         : undefined;
       const acfSiteTagline = homeAcf
-        ? readAcfString(homeAcf, "footer_description", activeLocale) ||
-          readAcfString(homeAcf, "site_tagline", activeLocale)
+        ? readAcfString(homeAcf, "site_tagline", activeLocale) ||
+          readAcfString(homeAcf, "footer_description", activeLocale)
         : undefined;
 
       const title =
@@ -1798,56 +1798,27 @@ export async function getWordPressSiteData(
   return site;
 }
 
-export async function getCachedSiteMetadata() {
+export async function getCachedSiteMetadata(locale: Locale = DEFAULT_LOCALE) {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
 
-  try {
-    const [graphqlRes, restRoot] = await Promise.all([
-      client.query<WpHomeQueryResult>({
-        query: gql`
-          query siteMetadata {
-            generalSettings {
-              title
-              description
-              language
-              siteIconUrl
-            }
-          }
-        `,
-        fetchPolicy: "no-cache",
-      }),
-      fetchJsonWithTimeout<WpRestRoot>(`${WP_BASE_URL}/wp-json`),
-    ]);
-
-    const gs = graphqlRes.data?.generalSettings;
-    const title = gs?.title?.trim() || restRoot?.name?.trim() || DEFAULT_SITE_TITLE;
-    const description =
-      gs?.description?.trim() ||
-      restRoot?.description?.trim() ||
-      DEFAULT_SITE_DESCRIPTION;
-    const siteIconUrl =
-      gs?.siteIconUrl ||
-      (restRoot?.site_icon_url && restRoot.site_icon_url.length > 0
-        ? restRoot.site_icon_url
-        : null);
-    const rawLang = (gs?.language || "").toLowerCase();
-    const language: Locale = rawLang.startsWith("de") ? "de" : "en";
-
-    return {
-      title,
-      description,
-      siteIconUrl,
-      language,
-    };
-  } catch {
-    return {
-      title: DEFAULT_SITE_TITLE,
-      description: DEFAULT_SITE_DESCRIPTION,
-      siteIconUrl: null,
-      language: "en" as const,
-    };
+  const { site } = await getHomeWordPressData(locale);
+  if (!site.siteIconUrl) {
+    console.warn(
+      "[wordpress] WordPress Site Icon is not configured; no favicon will be served.",
+    );
   }
+  if (!site.description) {
+    console.warn(
+      "[wordpress] WordPress site description is empty; set the ACF Site Tagline or WordPress tagline.",
+    );
+  }
+
+  return {
+    title: site.title,
+    description: site.description,
+    siteIconUrl: site.siteIconUrl,
+  };
 }
 
 export async function getWordPressPageBySlug(
