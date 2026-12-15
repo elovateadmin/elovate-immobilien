@@ -925,7 +925,7 @@ html:has(.home-page) {
   z-index: 5;
 }
 
-.home-nav-dropdown-menu a {
+.home-nav .home-nav-dropdown-menu a {
   align-items: center;
   color: var(--home-blue);
   display: flex;
@@ -939,13 +939,14 @@ html:has(.home-page) {
   white-space: nowrap;
 }
 
-.home-nav-dropdown-menu a:hover,
-.home-nav-dropdown-menu a[aria-current="page"] {
+.home-nav .home-nav-dropdown-menu a:hover,
+.home-nav .home-nav-dropdown-menu a[aria-current="page"] {
   background: #f1f3fa;
   color: #00147a;
+  opacity: 1;
 }
 
-.home-nav-dropdown-menu a:focus-visible {
+.home-nav .home-nav-dropdown-menu a:focus-visible {
   outline: 2px solid var(--home-blue);
   outline-offset: -2px;
 }
