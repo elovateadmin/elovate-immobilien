@@ -453,12 +453,38 @@ function readAcfLinkedInUrl(value: unknown): string | undefined {
   return undefined;
 }
 
+function applyKnownEnglishCorrections(content: HomeContentData): void {
+  content.numbers.introParagraph1 =
+    "Discover how Elovate has become a trusted name in property management – delivering outstanding results and unparalleled client satisfaction.";
+  content.numbers.introParagraph2 =
+    "Elovate is committed to setting new standards in real estate and asset management. Our passion for excellence and innovative solutions clearly distinguish us within the industry. We operate in the heart of Berlin and offer our services throughout Berlin and Brandenburg.";
+
+  content.contact.addressLine1 = "Kurfürstendamm 96";
+  content.contact.addressLine2 = "10709 Berlin, Germany";
+  content.contact.hoursValue =
+    "Our hotline is available on Tuesdays from 09:00 to 17:00 and Thursdays from 09:00 to 17:00 at +49 30-23593605.";
+  content.contact.quickForm.title =
+    "Leave a message, we'll get back to you!";
+  content.contact.quickForm.submitLabel = "Send";
+
+  content.about.heroCopy =
+    "Elovate is a certified property management company based in Berlin. Founded by Katharina Prahm, who has over 25 years of experience in property management, both in condominium and special property management, and in asset management, Elovate combines in-depth expertise with a strong network of experts. We currently manage more than 500 residential and commercial units in Berlin and Brandenburg – reliably, transparently, and with a clear focus on the individual needs of our clients.";
+  content.about.historySubheading = "What does Elovate mean?";
+  content.about.historyParagraph1 =
+    "The name Elovate combines two word elements: Elevate and Elo. Elevate means to raise, improve or bring to a new level. That is exactly what we do: we rethink property management to unlock opportunities for owners to increase value and returns, with an individual and sustainable view of each property.";
+  content.about.historyParagraph2 =
+    "Elo means connection. We connect what belongs together: classical property management and professional asset management. We also place great importance on long-term, trusting relationships with our clients. Our strong network of industry associations, tradespeople and construction specialists also supports us in securing value growth, efficiency and sustainability.";
+  content.about.teamHeading = "Our management";
+  content.about.ctaButton = "Contact us";
+}
+
 function mergeAcfIntoHomeContent(
   acf: Record<string, unknown> | null,
   locale: Locale,
 ): HomeContentData {
   const base = getDefaultHomeContent(locale);
   if (!acf || Object.keys(acf).length === 0) {
+    if (locale === "en") applyKnownEnglishCorrections(base);
     return base;
   }
 
@@ -890,6 +916,7 @@ function mergeAcfIntoHomeContent(
   content.about.ctaCopy = str("about_cta_copy", content.about.ctaCopy);
   content.about.ctaButton = str("about_cta_button", content.about.ctaButton);
 
+  if (locale === "en") applyKnownEnglishCorrections(content);
   return content;
 }
 
@@ -1203,7 +1230,7 @@ async function getHomeNumberMetrics(
         }
 
         return {
-          label,
+          label: fallbackMetrics[index % fallbackMetrics.length]?.label || label,
           value,
           bars: fallbackMetrics[index % fallbackMetrics.length]?.bars ?? [],
         };
@@ -1223,7 +1250,9 @@ async function getHomeNumberMetrics(
   const validMetrics = metrics.filter(
     (metric): metric is NonNullable<typeof metric> => metric !== null,
   );
-  return validMetrics.length > 0 ? validMetrics : fallbackMetrics;
+  if (validMetrics.length === 0) return fallbackMetrics;
+
+  return validMetrics.slice(0, fallbackMetrics.length);
 }
 
 function getNumbersDefaultLocale(

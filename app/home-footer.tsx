@@ -114,7 +114,7 @@ export function HomeFooter({
         </div>
         <div className="home-footer-bottom">
           <span>
-            © 2026 {siteTitle}. {footerCopy.copyrightSuffix}
+            © 2025 {siteTitle}. {footerCopy.copyrightSuffix}
           </span>
           <nav aria-label={activeLocale === "de" ? "Rechtliches" : "Legal"}>
             {legalLinks.map(({ label, href, target }) => (
