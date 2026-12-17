@@ -9,6 +9,7 @@ import {
   normalizeLocale,
   type AboutTeamMember,
   type HomeContentData,
+  type HomeNumberCardItem,
   type Locale,
 } from "./i18n";
 import { type Post } from "./posts";
@@ -454,11 +455,6 @@ function readAcfLinkedInUrl(value: unknown): string | undefined {
 }
 
 function applyKnownEnglishCorrections(content: HomeContentData): void {
-  content.numbers.introParagraph1 =
-    "Discover how Elovate has become a trusted name in property management – delivering outstanding results and unparalleled client satisfaction.";
-  content.numbers.introParagraph2 =
-    "Elovate is committed to setting new standards in real estate and asset management. Our passion for excellence and innovative solutions clearly distinguish us within the industry. We operate in the heart of Berlin and offer our services throughout Berlin and Brandenburg.";
-
   content.contact.addressLine1 = "Kurfürstendamm 96";
   content.contact.addressLine2 = "10709 Berlin, Germany";
   content.contact.hoursValue =
@@ -536,7 +532,6 @@ function mergeAcfIntoHomeContent(
     label: str(`metric_${idx + 1}_label`, m.label),
     value: str(`metric_${idx + 1}_value`, m.value),
   }));
-
   // Services & Steps
   content.services.headingTop = str("services_heading_top", content.services.headingTop);
   content.services.headingEmphasis = str(
@@ -1187,12 +1182,12 @@ function enrichPostsWithRestAndFilter(
     });
 }
 
-async function getHomeNumberMetrics(
+async function getHomeNumberCards(
   restNumbers: WpRestItem[],
   locale: Locale,
   defaultLocale: Locale,
-  fallbackMetrics: HomeContentData["numbers"]["metrics"],
-): Promise<HomeContentData["numbers"]["metrics"]> {
+  fallbackCards: HomeContentData["numbers"]["cards"],
+): Promise<HomeContentData["numbers"]["cards"]> {
   const localizedNumbers = restNumbers
     .filter((item) => {
       const itemLocale =
@@ -1204,11 +1199,11 @@ async function getHomeNumberMetrics(
     .sort((a, b) => a.id - b.id);
 
   if (localizedNumbers.length === 0) {
-    return fallbackMetrics;
+    return fallbackCards;
   }
 
-  const metrics = await Promise.all(
-    localizedNumbers.map(async (item, index) => {
+  const cards = await Promise.all(
+    localizedNumbers.slice(0, fallbackCards.length).map(async (item, index) => {
       const label = decodeBasicEntities(item.title?.rendered ?? "").trim();
       if (!label) {
         console.warn(`[wordpress] Number CPT item ${item.id} has no title.`);
@@ -1229,11 +1224,20 @@ async function getHomeNumberMetrics(
           return null;
         }
 
-        return {
-          label: fallbackMetrics[index % fallbackMetrics.length]?.label || label,
-          value,
-          bars: fallbackMetrics[index % fallbackMetrics.length]?.bars ?? [],
-        };
+        const acf =
+          item.acf && typeof item.acf === "object" && !Array.isArray(item.acf)
+            ? item.acf
+            : {};
+        const iconValue = readAcfString(acf, "numbers_icon", locale)?.toLowerCase();
+        const fallbackIcon = fallbackCards[index].icon;
+        const icon: HomeNumberCardItem["icon"] =
+          iconValue === "trust" ||
+          iconValue === "foresight" ||
+          iconValue === "responsibility"
+            ? iconValue
+            : fallbackIcon;
+
+        return { title: label, text: value, icon };
       } catch (error) {
         if (isNextPrerenderControlFlowError(error)) {
           throw error;
@@ -1247,22 +1251,18 @@ async function getHomeNumberMetrics(
     }),
   );
 
-  const validMetrics = metrics.filter(
-    (metric): metric is NonNullable<typeof metric> => metric !== null,
+  const validCards = cards.filter(
+    (card): card is NonNullable<typeof card> => card !== null,
   );
-  if (validMetrics.length === 0) return fallbackMetrics;
+  if (validCards.length === 0) return fallbackCards;
 
-  return validMetrics.slice(0, fallbackMetrics.length);
+  return validCards;
 }
 
 function getNumbersDefaultLocale(
   restNumbers: WpRestItem[],
   siteLanguage?: string | null,
 ): Locale {
-  if (siteLanguage) {
-    return normalizeLocale(siteLanguage);
-  }
-
   const explicitLocales = new Set<Locale>();
   let hasUnmarkedNumbers = false;
   for (const item of restNumbers) {
@@ -1278,6 +1278,11 @@ function getNumbersDefaultLocale(
   if (hasUnmarkedNumbers && explicitLocales.size === 1) {
     return explicitLocales.has("en") ? "de" : "en";
   }
+
+  if (siteLanguage) {
+    return normalizeLocale(siteLanguage);
+  }
+
   return DEFAULT_LOCALE;
 }
 
@@ -1472,11 +1477,11 @@ export const getHomeWordPressData = cache(
           ? { ...(homeAcf ?? {}), ...(aboutAcf ?? {}) }
           : null;
       const content = mergeAcfIntoHomeContent(mergedAcf, activeLocale);
-      content.numbers.metrics = await getHomeNumberMetrics(
+      content.numbers.cards = await getHomeNumberCards(
         safeRestNumbers,
         activeLocale,
         getNumbersDefaultLocale(safeRestNumbers, gs?.language),
-        content.numbers.metrics,
+        content.numbers.cards,
       );
 
       const wpUrl = gs?.url || restRoot?.url || WP_BASE_URL;

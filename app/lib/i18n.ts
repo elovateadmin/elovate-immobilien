@@ -6,7 +6,11 @@ export const LOCALE_COOKIE_NAME = "elovate_lang_v2";
 export function normalizeLocale(value?: string | null): Locale {
   if (!value) return DEFAULT_LOCALE;
   const clean = value.trim().toLowerCase();
-  if (clean.startsWith("de") || clean.includes("deutsch") || clean.includes("german")) {
+  if (
+    clean.startsWith("de") ||
+    clean.includes("deutsch") ||
+    clean.includes("german")
+  ) {
     return "de";
   }
   if (clean.startsWith("en") || clean.includes("english")) {
@@ -19,6 +23,12 @@ export type HomeMetricItem = {
   label: string;
   value: string;
   bars: number[];
+};
+
+export type HomeNumberCardItem = {
+  title: string;
+  text: string;
+  icon: "trust" | "foresight" | "responsibility";
 };
 
 export type HomeServiceOption = {
@@ -144,6 +154,7 @@ export type HomeContentData = {
     introParagraph1: string;
     introParagraph2: string;
     metrics: HomeMetricItem[];
+    cards: HomeNumberCardItem[];
     source: string;
     visible?: boolean;
   };
@@ -349,12 +360,12 @@ const EN_CONTENT: HomeContentData = {
     scrollLabel: "Scroll to company results",
   },
   numbers: {
-    headingTop: "Reliable facilities",
-    headingEmphasis: "for stable investments",
+    headingTop: "Your properties in the best hands",
+    headingEmphasis: "Developing value together.",
     introParagraph1:
-      "Discover how Elovate has become a trusted name in property management – delivering outstanding results and unparalleled client satisfaction.",
+      "Every property is unique. That is why we work with you to develop tailored strategies—identifying the potential of your properties, fully leveraging it, and securing its value for the long term.",
     introParagraph2:
-      "Elovate is committed to setting new standards in real estate and asset management. Our passion for excellence and innovative solutions clearly distinguish us within the industry. We operate in the heart of Berlin and offer our services throughout Berlin and Brandenburg.",
+      "We see ourselves not merely as your property managers, but as a long-term partner by your side.",
     metrics: [
       {
         label: "Total return",
@@ -370,6 +381,23 @@ const EN_CONTENT: HomeContentData = {
         label: "Average IRR",
         value: "14%",
         bars: [16, 24, 12, 20, 30, 22, 36, 40, 44, 48],
+      },
+    ],
+    cards: [
+      {
+        title: "Trust",
+        text: "Personal service and a partnership-based exchange – for tenants and owners on equal terms.",
+        icon: "trust",
+      },
+      {
+        title: "Foresight",
+        text: "Individual strategies for the sustainable development of your property portfolio.",
+        icon: "foresight",
+      },
+      {
+        title: "Responsibility",
+        text: "Proactive action, transparent processes and long-term value preservation.",
+        icon: "responsibility",
       },
     ],
     source: "Source: Internal data.",
@@ -524,7 +552,8 @@ const EN_CONTENT: HomeContentData = {
       description:
         "Illustrative before-and-after example for editorial layout only. Actual outcomes depend on property condition, scope, and market context.",
       beforeCaption: "Before · An ageing exterior and underused outdoor space.",
-      afterCaption: "After · A refreshed facade, roof solar and native planting.",
+      afterCaption:
+        "After · A refreshed facade, roof solar and native planting.",
       beforeAlt: "Illustrative residence before renovation",
       afterAlt: "Illustrative residence after renovation",
     },
@@ -577,7 +606,8 @@ const EN_CONTENT: HomeContentData = {
           "The timeline depends on the property and the handover materials. We agree on clear milestones during the initial review.",
       },
       {
-        question: "Do you support properties outside your current core markets?",
+        question:
+          "Do you support properties outside your current core markets?",
         answer:
           "Share the property location with us and our team will confirm the available local coverage and specialist network.",
       },
@@ -587,8 +617,7 @@ const EN_CONTENT: HomeContentData = {
           "Yes. Use the Contact Us page to tell us about your property and the service scope you need.",
       },
       {
-        question:
-          "How do you handle urgent maintenance or technical issues?",
+        question: "How do you handle urgent maintenance or technical issues?",
         answer:
           "We coordinate urgent requests with the relevant building specialists and keep the responsible contact informed.",
       },
@@ -903,12 +932,12 @@ const DE_CONTENT: HomeContentData = {
     scrollLabel: "Zu den Kennzahlen scrollen",
   },
   numbers: {
-    headingTop: "Verlässliche Objekte",
-    headingEmphasis: "für stabile Investments",
+    headingTop: "Ihre Immobilien in besten händen",
+    headingEmphasis: "Gemeinsam Werte entwickeln.",
     introParagraph1:
-      "Unsere Immobilien sind nicht nur Quadratmeter, sondern eine Chance, Ihr Kapital gezielt arbeiten zu lassen.",
+      "Jede Immobilie ist einzigartig. Deshalb entwickeln wir gemeinsam mit Ihnen individuelle Strategien, um die Potenziale Ihrer Immobilien zu erkennen, gezielt auszuschöpfen und langfristig zu sichern.",
     introParagraph2:
-      "Wir wählen sorgfältig die besten Investment- und Verwaltungskonzepte für unsere Kunden aus.",
+      "Wir verstehen uns nicht nur als Ihre Verwaltung, sondern als langfristiger Partner an Ihrer Seite.",
     metrics: [
       {
         label: "Gesamtrendite",
@@ -924,6 +953,23 @@ const DE_CONTENT: HomeContentData = {
         label: "Durchschnittliche IRR",
         value: "14%",
         bars: [16, 24, 12, 20, 30, 22, 36, 40, 44, 48],
+      },
+    ],
+    cards: [
+      {
+        title: "Vertrauen",
+        text: "Persönliche Betreuung und partnerschaftlicher Austausch – für Mieter und Eigentümer auf Augenhöhe.",
+        icon: "trust",
+      },
+      {
+        title: "Weitblick",
+        text: "Individuelle Strategien für die nachhaltige Entwicklung Ihres Immobilienportfolios.",
+        icon: "foresight",
+      },
+      {
+        title: "Verantwortung",
+        text: "Proaktiver Umgang, transparente Prozesse und langfristiger Werterhalt.",
+        icon: "responsibility",
       },
     ],
     source: "Quelle: Interne Daten.",
@@ -1445,7 +1491,8 @@ const DE_CONTENT: HomeContentData = {
     ],
     ctaTitleTop: "Blicken wir nach vorn,",
     ctaTitleEmphasis: "gemeinsam.",
-    ctaCopy: "Sprechen Sie mit unserem Team über Ihre Immobilie oder nächste Schritte.",
+    ctaCopy:
+      "Sprechen Sie mit unserem Team über Ihre Immobilie oder nächste Schritte.",
     ctaButton: "Kontakt aufnehmen",
     loadingAbout: "Über uns wird geladen...",
   },

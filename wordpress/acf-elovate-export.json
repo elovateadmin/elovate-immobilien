@@ -1769,5 +1769,45 @@
     "active": true,
     "description": "Structured bilingual fields for the Elovate Immobilien Next.js frontend. Supports separate EN/DE pages via Polylang.",
     "show_in_rest": 1
+  },
+  {
+    "key": "group_elovate_numbers_cpt",
+    "title": "Elovate Number Card Icon",
+    "fields": [
+      {
+        "key": "field_numbers_icon",
+        "label": "Card Icon",
+        "name": "numbers_icon",
+        "type": "select",
+        "choices": {
+          "trust": "Trust",
+          "foresight": "Foresight",
+          "responsibility": "Responsibility"
+        },
+        "default_value": "",
+        "allow_null": 1,
+        "return_format": "value",
+        "ui": 1,
+        "required": 0
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "post_type",
+          "operator": "==",
+          "value": "numbers"
+        }
+      ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Optional icon for each published Number CPT card.",
+    "show_in_rest": 1
   }
 ]

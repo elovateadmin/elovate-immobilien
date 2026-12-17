@@ -7,8 +7,11 @@ import {
   BedDouble,
   ChevronDown,
   Droplets,
+  Handshake,
   Layers3,
   Maximize,
+  Compass,
+  ShieldCheck,
 } from "lucide-react";
 import {
   HomeHeader,
@@ -98,27 +101,22 @@ function HomeView({
               </h2>
               <div className="home-intro-copy">
                 <p>{content.numbers.introParagraph1}</p>
-                <p>{content.numbers.introParagraph2}</p>
+                <em>{content.numbers.introParagraph2}</em>
               </div>
             </div>
             <div className="home-metric-grid">
-              {content.numbers.metrics.map((metric) => (
-                <article className="home-metric" key={metric.label}>
-                  <p>{metric.label}</p>
-                  <strong>{metric.value}</strong>
-                  <div className="home-bars" aria-hidden="true">
-                    {metric.bars.map((bar, index) => (
-                      <i
-                        className={index > 5 ? "is-accent" : ""}
-                        style={{ height: `${bar}px` }}
-                        key={`${metric.label}-${index}`}
-                      />
-                    ))}
+              {content.numbers.cards.map((card) => (
+                <article className="home-metric home-number-card" key={card.title}>
+                  <div className="home-number-card-icon" aria-hidden="true">
+                    {card.icon === "trust" && <Handshake size={25} />}
+                    {card.icon === "foresight" && <Compass size={25} />}
+                    {card.icon === "responsibility" && <ShieldCheck size={25} />}
                   </div>
+                  <h3>{card.title}</h3>
+                  <p>{card.text}</p>
                 </article>
               ))}
             </div>
-            <p className="home-source">{content.numbers.source}</p>
           </div>
         </section>
       )}
