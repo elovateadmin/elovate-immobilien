@@ -297,7 +297,9 @@ function HomeView({
           <div className="home-section-heading">
             <h2>
               <span>{content.partners.headingTop}</span>
-              <em>{content.partners.headingEmphasis}</em>
+              {content.partners.headingEmphasis ? (
+                <em>{content.partners.headingEmphasis}</em>
+              ) : null}
             </h2>
             <p>{content.partners.description}</p>
           </div>
@@ -305,87 +307,89 @@ function HomeView({
         </div>
       </section>
 
-      <section className="home-section home-stories" id="stories">
-        <div className="home-container">
-          <div className="home-section-heading">
-            <h2>
-              <span>{content.testimonials.headingTop}</span>
-              <em>{content.testimonials.headingEmphasis}</em>
-            </h2>
-            <p>{content.testimonials.disclaimer}</p>
-          </div>
-          <div className="home-testimonial-grid">
-            {content.testimonials.items.map((item) => (
-              <article className="home-testimonial" key={item.name}>
-                <div className="home-author">
-                  <Image src={item.image} alt="" width={56} height={56} unoptimized />
-                  <div>
-                    <h3>{item.name}</h3>
-                    <p>{item.role}</p>
+      {content.testimonials.visible !== false && (
+        <section className="home-section home-stories" id="stories">
+          <div className="home-container">
+            <div className="home-section-heading">
+              <h2>
+                <span>{content.testimonials.headingTop}</span>
+                <em>{content.testimonials.headingEmphasis}</em>
+              </h2>
+              <p>{content.testimonials.disclaimer}</p>
+            </div>
+            <div className="home-testimonial-grid">
+              {content.testimonials.items.map((item) => (
+                <article className="home-testimonial" key={item.name}>
+                  <div className="home-author">
+                    <Image src={item.image} alt="" width={56} height={56} unoptimized />
+                    <div>
+                      <h3>{item.name}</h3>
+                      <p>{item.role}</p>
+                    </div>
                   </div>
-                </div>
-                <blockquote>“{item.quote}”</blockquote>
-              </article>
-            ))}
+                  <blockquote>“{item.quote}”</blockquote>
+                </article>
+              ))}
+            </div>
+            <article className="home-case-study">
+              <div>
+                <h3>{content.testimonials.caseStudy.title}</h3>
+                <p>{content.testimonials.caseStudy.description}</p>
+              </div>
+              <div className="home-before-after">
+                <figure>
+                  <div className="home-case-image home-case-image-before">
+                    <Image
+                      src="/images/case-study.png"
+                      alt={content.testimonials.caseStudy.beforeAlt}
+                      width={1584}
+                      height={672}
+                      unoptimized
+                      style={{
+                        bottom: "auto",
+                        height: "262.42%",
+                        left: "-1.56%",
+                        objectFit: "fill",
+                        right: "auto",
+                        top: "-101.73%",
+                        width: "203.17%",
+                      }}
+                      sizes="(max-width: 760px) 100vw, 50vw"
+                    />
+                  </div>
+                  <figcaption>
+                    {content.testimonials.caseStudy.beforeCaption}
+                  </figcaption>
+                </figure>
+                <figure>
+                  <div className="home-case-image home-case-image-after">
+                    <Image
+                      src="/images/case-study.png"
+                      alt={content.testimonials.caseStudy.afterAlt}
+                      width={1584}
+                      height={672}
+                      unoptimized
+                      style={{
+                        bottom: "auto",
+                        height: "259.4%",
+                        left: "-100.44%",
+                        objectFit: "fill",
+                        right: "auto",
+                        top: "-114.24%",
+                        width: "200.84%",
+                      }}
+                      sizes="(max-width: 760px) 100vw, 50vw"
+                    />
+                  </div>
+                  <figcaption>
+                    {content.testimonials.caseStudy.afterCaption}
+                  </figcaption>
+                </figure>
+              </div>
+            </article>
           </div>
-          <article className="home-case-study">
-            <div>
-              <h3>{content.testimonials.caseStudy.title}</h3>
-              <p>{content.testimonials.caseStudy.description}</p>
-            </div>
-            <div className="home-before-after">
-              <figure>
-                <div className="home-case-image home-case-image-before">
-                  <Image
-                    src="/images/case-study.png"
-                    alt={content.testimonials.caseStudy.beforeAlt}
-                    width={1584}
-                    height={672}
-                    unoptimized
-                    style={{
-                      bottom: "auto",
-                      height: "262.42%",
-                      left: "-1.56%",
-                      objectFit: "fill",
-                      right: "auto",
-                      top: "-101.73%",
-                      width: "203.17%",
-                    }}
-                    sizes="(max-width: 760px) 100vw, 50vw"
-                  />
-                </div>
-                <figcaption>
-                  {content.testimonials.caseStudy.beforeCaption}
-                </figcaption>
-              </figure>
-              <figure>
-                <div className="home-case-image home-case-image-after">
-                  <Image
-                    src="/images/case-study.png"
-                    alt={content.testimonials.caseStudy.afterAlt}
-                    width={1584}
-                    height={672}
-                    unoptimized
-                    style={{
-                      bottom: "auto",
-                      height: "259.4%",
-                      left: "-100.44%",
-                      objectFit: "fill",
-                      right: "auto",
-                      top: "-114.24%",
-                      width: "200.84%",
-                    }}
-                    sizes="(max-width: 760px) 100vw, 50vw"
-                  />
-                </div>
-                <figcaption>
-                  {content.testimonials.caseStudy.afterCaption}
-                </figcaption>
-              </figure>
-            </div>
-          </article>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="home-section home-sustainability" id="sustainability">
         <div className="home-container">

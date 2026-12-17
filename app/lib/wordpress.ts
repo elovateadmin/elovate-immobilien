@@ -103,6 +103,7 @@ type WpGraphqlHomepagePageResult = {
 type WpGraphqlNumberResult = {
   numberCPT?: {
     databaseId: number;
+    title?: string | null;
     numbersAcf?: {
       numbersValue?: string | null;
     } | null;
@@ -312,6 +313,10 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 2500): Promise<T
   try {
     const res = await fetch(url, {
       cache: "no-store",
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) {
@@ -828,10 +833,14 @@ function mergeAcfIntoHomeContent(
       const row = item as Record<string, unknown>;
       const name = readAcfString(row, "name", locale);
       const role = readAcfString(row, "role", locale);
+      const bio =
+        readAcfString(row, "bio", locale) ??
+        readAcfString(row, "description", locale) ??
+        "";
       const image = readAcfImageUrl(row, "photo", locale);
       const linkedinUrl = readAcfLinkedInUrl(row.linkedin_url);
-      if (!name || !role || !image) return [];
-      return [{ name, role, image, linkedinUrl: linkedinUrl ?? "" }];
+      if (!name || !role) return [];
+      return [{ name, role, bio, image, linkedinUrl: linkedinUrl ?? "" }];
     });
     if (teamMembers.length > 0) {
       content.about.teamMembers = teamMembers;
@@ -1191,11 +1200,7 @@ async function getHomeNumberCards(
 
   const cards = await Promise.all(
     localizedNumbers.slice(0, fallbackCards.length).map(async (item, index) => {
-      const label = decodeBasicEntities(item.title?.rendered ?? "").trim();
-      if (!label) {
-        console.warn(`[wordpress] Number CPT item ${item.id} has no title.`);
-        return null;
-      }
+      const restTitle = decodeBasicEntities(item.title?.rendered ?? "").trim();
 
       try {
         const { data } = await client.query<WpGraphqlNumberResult>({
@@ -1203,6 +1208,16 @@ async function getHomeNumberCards(
           variables: { id: String(item.id) },
           fetchPolicy: "no-cache",
         });
+        const graphqlTitle = data?.numberCPT?.title
+          ? decodeBasicEntities(data.numberCPT.title).trim()
+          : "";
+        // GraphQL POST bypasses Hostinger REST GET edge caching so edited titles update immediately.
+        const label = graphqlTitle || restTitle;
+        if (!label) {
+          console.warn(`[wordpress] Number CPT item ${item.id} has no title.`);
+          return null;
+        }
+
         const value = data?.numberCPT?.numbersAcf?.numbersValue?.trim();
         if (!value) {
           console.warn(
@@ -1216,7 +1231,7 @@ async function getHomeNumberCards(
             ? item.acf
             : {};
         const iconValue = readAcfString(acf, "numbers_icon", locale)?.toLowerCase();
-        const fallbackIcon = fallbackCards[index].icon;
+        const fallbackIcon = fallbackCards[index]?.icon ?? "trust";
         const icon: HomeNumberCardItem["icon"] =
           iconValue === "trust" ||
           iconValue === "foresight" ||
@@ -1277,6 +1292,7 @@ const HOME_NUMBER_QUERY = gql`
   query homeNumberById($id: ID!) {
     numberCPT(id: $id, idType: DATABASE_ID) {
       databaseId
+      title
       numbersAcf {
         numbersValue
       }
@@ -1568,7 +1584,10 @@ export const getHomeWordPressData = cache(
       ]);
 
       const headerLinks = mapMenuItems(headerMenu, wpUrl, pages);
-      const footerMenuLinks = mapMenuItems(footerMenu, wpUrl, pages);
+      const footerMenuLinks = mapMenuItems(footerMenu, wpUrl, pages).filter(
+        (link) =>
+          content.testimonials.visible !== false || !/#stories$/i.test(link.href),
+      );
       const socialLinks = mapMenuItems(socialMenu, wpUrl, pages);
 
       const filteredPosts = enrichPostsWithRestAndFilter(

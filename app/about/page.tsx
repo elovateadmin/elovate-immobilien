@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense, ViewTransition } from "react";
 import { HomeFooter } from "../home-footer";
-import { HomeHeader, HomeMotion } from "../home-interactions";
+import { HomeHeader, HomeMotion, PartnerCarousel } from "../home-interactions";
 import { getDefaultHomeContent } from "../lib/i18n";
 import { getRequestLocale } from "../lib/locale";
 import {
@@ -10,55 +10,6 @@ import {
   getHomeWordPressData,
   type HomeWordPressData,
 } from "../lib/wordpress";
-
-function AboutPartnerMark({ index }: { index: number }) {
-  if (index === 0) {
-    return (
-      <div className="about-partner-logo" aria-hidden="true">
-        <Image
-          src="/images/partner-wordmark-one.svg"
-          alt=""
-          width={148}
-          height={34}
-        />
-      </div>
-    );
-  }
-  if (index === 1) {
-    return (
-      <div className="about-partner-logo about-partner-logo-combo" aria-hidden="true">
-        <Image
-          src="/images/partner-logomark-main.svg"
-          alt=""
-          width={32}
-          height={28}
-        />
-        <Image
-          src="/images/partner-logotype-main.svg"
-          alt=""
-          width={120}
-          height={18}
-        />
-      </div>
-    );
-  }
-  return (
-    <div className="about-partner-logo about-partner-logo-combo" aria-hidden="true">
-      <Image
-        src="/images/partner-logogram-two.svg"
-        alt=""
-        width={40}
-        height={28}
-      />
-      <Image
-        src="/images/partner-logotype-two.svg"
-        alt=""
-        width={96}
-        height={18}
-      />
-    </div>
-  );
-}
 
 function AboutView({
   data,
@@ -176,19 +127,10 @@ function AboutView({
             <div className="about-team-grid">
               {about.teamMembers.map((member) => (
                 <article className="about-team-member" key={member.name}>
-                  <div className="about-team-member-photo">
-                    <Image
-                      src={member.image}
-                      alt={member.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
-                      unoptimized={!member.image.startsWith("/")}
-                    />
-                  </div>
-                  <div className="about-team-member-info">
+                  <div className="about-team-member-header">
                     <div>
                       <h3>{member.name}</h3>
-                      <p>{member.role}</p>
+                      <p className="about-team-member-role">{member.role}</p>
                     </div>
                     {member.linkedinUrl && (
                       <a
@@ -204,6 +146,9 @@ function AboutView({
                       </a>
                     )}
                   </div>
+                  {member.bio && (
+                    <p className="about-team-member-bio">{member.bio}</p>
+                  )}
                 </article>
               ))}
             </div>
@@ -236,29 +181,20 @@ function AboutView({
           </div>
         </section>
 
-        {/* Partnership / Our Partners */}
+        {/* Partners & Memberships */}
         <section className="home-section about-partners-section">
           <div className="home-container">
             <div className="home-section-heading">
               <h2>
                 <span>{about.partnersHeadingTop}</span>
-                <em>{about.partnersHeadingEmphasis}</em>
+                {about.partnersHeadingEmphasis ? (
+                  <em>{about.partnersHeadingEmphasis}</em>
+                ) : null}
               </h2>
               <p>{about.partnersIntro}</p>
             </div>
 
-            <div className="about-partners-grid">
-              {about.partnerCards.map((card, index) => (
-                <article
-                  className="about-partner-card"
-                  key={`${index}-${card.title}`}
-                >
-                  <AboutPartnerMark index={index} />
-                  <h3>{card.title}</h3>
-                  <p>{card.subtitle}</p>
-                </article>
-              ))}
-            </div>
+            <PartnerCarousel ariaLabel={content.partners.carouselAriaLabel} />
           </div>
         </section>
 

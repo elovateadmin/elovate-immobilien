@@ -565,10 +565,6 @@ async function ContentPageContent({
                       <span className="service-group-number">
                         {String(serviceIndex + 1).padStart(2, "0")}
                       </span>
-                      <span className="service-group-count">
-                        {String(service.items.length).padStart(2, "0")}{" "}
-                        {locale === "de" ? "Leistungen" : "services"}
-                      </span>
                     </div>
                     <h2>{service.title}</h2>
                     <ul>

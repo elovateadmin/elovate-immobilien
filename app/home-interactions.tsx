@@ -39,7 +39,7 @@ export function HomeMotion() {
 
     const targets = [
       ...page.querySelectorAll<HTMLElement>(
-        ".home-header, .home-hero-copy, .home-scroll-cue, .home-section-heading, .home-metric, .home-service-feature, .home-process-card, .home-property, .home-properties-bottom, .home-partner-carousel, .home-testimonial, .home-case-study, .home-sustainability-grid, .home-faq-list details, .home-contact-grid, .home-footer-top, .about-hero-media, .about-history-grid, .about-pillar, .about-people-grid, .about-credential-card, .about-partner-card, .about-cta-band",
+        ".home-header, .home-hero-copy, .home-scroll-cue, .home-section-heading, .home-metric, .home-service-feature, .home-process-card, .home-property, .home-properties-bottom, .home-partner-carousel, .home-testimonial, .home-case-study, .home-sustainability-grid, .home-faq-list details, .home-contact-grid, .home-footer-top, .about-hero-media, .about-history-grid, .about-pillar, .about-people-grid, .about-credential-card, .about-cta-band",
       ),
     ];
 
@@ -716,44 +716,41 @@ export function ServiceSelector({
 
 const partners = [
   {
-    name: "Logoipsum wordmark",
-    width: 203,
-    image: "/images/partner-wordmark-one.svg",
+    name: "Der Mittelstand",
+    width: 102,
+    height: 70,
+    image: "/images/partners/der-mittelstand.avif",
   },
   {
-    name: "Logoipsum mark",
-    width: 48,
-    image: "/images/partner-mark-one.svg",
+    name: "Deutsche Immo",
+    width: 190,
+    height: 50,
+    image: "/images/partners/deutsche-immo.avif",
   },
   {
-    name: "Logoipsum logo",
-    width: 373,
-    mark: "/images/partner-logomark-main.svg",
-    wordmark: "/images/partner-logotype-main.svg",
+    name: "Korab",
+    width: 212,
+    height: 38,
+    image: "/images/partners/korab.avif",
   },
   {
-    name: "Logoipsum mark",
-    width: 48,
-    image: "/images/partner-mark-two.svg",
+    name: "Studio Gil Russ",
+    width: 220,
+    height: 32,
+    image: "/images/partners/studio-gil-russ.avif",
   },
   {
-    name: "Logoipsum logo",
-    width: 283,
-    mark: "/images/partner-logogram-two.svg",
-    wordmark: "/images/partner-logotype-two.svg",
-    isVariantTwo: true,
-  },
-  {
-    name: "Logoipsum mark",
-    width: 48,
-    image: "/images/partner-mark-three.svg",
+    name: "VDIV",
+    width: 108,
+    height: 70,
+    image: "/images/partners/vdiv.avif",
   },
 ];
 
 const partnerList = [...partners, ...partners];
 
 export function PartnerCarousel({
-  ariaLabel = "Illustrative partner marks",
+  ariaLabel = "Partner and membership logos",
 }: {
   ariaLabel?: string;
 }) {
@@ -761,119 +758,30 @@ export function PartnerCarousel({
     <div className="home-partner-carousel">
       <div className="home-partner-window" aria-label={ariaLabel}>
         <div className="home-partner-track">
-          <div className="home-partner-strip">
-            {partnerList.map((partner, index) => (
-              <div
-                className={`home-partner-logo${partner.isVariantTwo ? " home-partner-logo-two" : ""}`}
-                key={`partner-track-1-${index}`}
-                style={{ width: partner.width }}
-                role="img"
-                aria-label={partner.name}
-              >
-                {partner.image ? (
+          {[0, 1].map((trackIndex) => (
+            <div
+              className="home-partner-strip"
+              key={`partner-track-${trackIndex}`}
+              aria-hidden={trackIndex === 1 || undefined}
+            >
+              {partnerList.map((partner, index) => (
+                <div
+                  className="home-partner-logo"
+                  key={`partner-track-${trackIndex}-${index}`}
+                  style={{ width: partner.width, height: partner.height }}
+                  role={trackIndex === 1 ? "presentation" : undefined}
+                >
                   <Image
                     src={partner.image}
-                    alt=""
-                    fill
-                    sizes={`${partner.width}px`}
+                    alt={trackIndex === 0 ? partner.name : ""}
+                    width={partner.width}
+                    height={partner.height}
+                    unoptimized
                   />
-                ) : (
-                  <>
-                    <Image
-                      className="home-partner-logo-mark"
-                      src={partner.mark!}
-                      alt=""
-                      width={partner.width === 373 ? 58 : 74}
-                      height={48}
-                      sizes="74px"
-                      style={{
-                        bottom: "auto",
-                        height: "100%",
-                        left: 0,
-                        objectFit: "fill",
-                        right: "auto",
-                        top: 0,
-                        width: partner.width === 373 ? "15.43%" : "26.27%",
-                      }}
-                    />
-                    <Image
-                      className="home-partner-logo-wordmark"
-                      src={partner.wordmark!}
-                      alt=""
-                      width={partner.width === 373 ? 296 : 197}
-                      height={partner.width === 373 ? 26 : 27}
-                      sizes="300px"
-                      style={{
-                        bottom: "auto",
-                        height: partner.width === 373 ? "53.13%" : "55.15%",
-                        left: partner.width === 373 ? "20.58%" : "30.22%",
-                        objectFit: "fill",
-                        right: "auto",
-                        top: "22.5%",
-                        width: partner.width === 373 ? "79.33%" : "69.63%",
-                      }}
-                    />
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="home-partner-strip" aria-hidden="true">
-            {partnerList.map((partner, index) => (
-              <div
-                className={`home-partner-logo${partner.isVariantTwo ? " home-partner-logo-two" : ""}`}
-                key={`partner-track-2-${index}`}
-                style={{ width: partner.width }}
-                role="presentation"
-              >
-                {partner.image ? (
-                  <Image
-                    src={partner.image}
-                    alt=""
-                    fill
-                    sizes={`${partner.width}px`}
-                  />
-                ) : (
-                  <>
-                    <Image
-                      className="home-partner-logo-mark"
-                      src={partner.mark!}
-                      alt=""
-                      width={partner.width === 373 ? 58 : 74}
-                      height={48}
-                      sizes="74px"
-                      style={{
-                        bottom: "auto",
-                        height: "100%",
-                        left: 0,
-                        objectFit: "fill",
-                        right: "auto",
-                        top: 0,
-                        width: partner.width === 373 ? "15.43%" : "26.27%",
-                      }}
-                    />
-                    <Image
-                      className="home-partner-logo-wordmark"
-                      src={partner.wordmark!}
-                      alt=""
-                      width={partner.width === 373 ? 296 : 197}
-                      height={partner.width === 373 ? 26 : 27}
-                      sizes="300px"
-                      style={{
-                        bottom: "auto",
-                        height: partner.width === 373 ? "53.13%" : "55.15%",
-                        left: partner.width === 373 ? "20.58%" : "30.22%",
-                        objectFit: "fill",
-                        right: "auto",
-                        top: "22.5%",
-                        width: partner.width === 373 ? "79.33%" : "69.63%",
-                      }}
-                    />
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>

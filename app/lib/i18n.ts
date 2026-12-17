@@ -91,7 +91,8 @@ export type HomeQuickContactCopy = {
 export type AboutTeamMember = {
   name: string;
   role: string;
-  image: string;
+  bio: string;
+  image?: string;
   linkedinUrl: string;
 };
 
@@ -191,6 +192,7 @@ export type HomeContentData = {
     carouselAriaLabel: string;
   };
   testimonials: {
+    visible?: boolean;
     headingTop: string;
     headingEmphasis: string;
     disclaimer: string;
@@ -513,13 +515,14 @@ const EN_CONTENT: HomeContentData = {
     ],
   },
   partners: {
-    headingTop: "Partnership",
-    headingEmphasis: "Our Partners",
+    headingTop: "Partners & Memberships",
+    headingEmphasis: "",
     description:
-      "A network of specialists across energy, building services and property operations. Illustrative partner marks.",
-    carouselAriaLabel: "Illustrative partner marks",
+      "A network of specialists across energy, building services and property operations.",
+    carouselAriaLabel: "Partner and membership logos",
   },
   testimonials: {
+    visible: false,
     headingTop: "Testimonials",
     headingEmphasis: "Client stories",
     disclaimer:
@@ -850,20 +853,20 @@ const EN_CONTENT: HomeContentData = {
     teamMembers: [
       {
         name: "Katharina Prahm",
-        role: "CEO",
-        image: "/images/katharina-prahm.jpeg",
+        role: "Chief Executive Officer (CEO)",
+        bio: "Over 25 years of experience in condominium (WEG) property management and five years as Managing Director. Her focus areas include corporate leadership, property management, and long-term strategic direction.",
         linkedinUrl: "https://www.linkedin.com/in/katharina-prahm-723a6238b/",
       },
       {
         name: "Marko Witt",
-        role: "COO",
-        image: "/images/marko-witt.jpeg",
+        role: "Chief Operating Officer (COO)",
+        bio: "15 years of experience in strategic real estate management, focusing on asset management, project development, team leadership, and building and advancing operational corporate structures.",
         linkedinUrl: "https://www.linkedin.com/in/marko-witt/",
       },
       {
         name: "Mateus Witt",
         role: "IT Coordinator",
-        image: "/images/mateus-witt.jpeg",
+        bio: "Four years of experience in IT coordination, focusing on digitalization, optimizing digital business processes, and advancing technological infrastructure.",
         linkedinUrl: "https://www.linkedin.com/in/akamateus/",
       },
     ],
@@ -895,8 +898,8 @@ const EN_CONTENT: HomeContentData = {
         footnote: "Confirmed in final documentation",
       },
     ],
-    partnersHeadingTop: "Partnership",
-    partnersHeadingEmphasis: "Our partners",
+    partnersHeadingTop: "Partners & Memberships",
+    partnersHeadingEmphasis: "",
     partnersIntro:
       "A curated network of specialists across energy, building services, and property operations—working together for long-term performance.",
     partnerCards: [
@@ -915,7 +918,7 @@ const EN_CONTENT: HomeContentData = {
     ],
     ctaTitleTop: "Let’s look ahead,",
     ctaTitleEmphasis: "together.",
-    ctaCopy: "Talk to our team about your property or upcoming plans.",
+    ctaCopy: "Talk to our team about your property.",
     ctaButton: "Contact us",
     loadingAbout: "Loading about us...",
   },
@@ -1085,13 +1088,14 @@ const DE_CONTENT: HomeContentData = {
     ],
   },
   partners: {
-    headingTop: "Partnerschaften",
-    headingEmphasis: "Unsere Partner",
+    headingTop: "Partner & Mitgliedschaften",
+    headingEmphasis: "",
     description:
-      "Ein starkes Netzwerk aus Spezialisten für Energie, Gebäudetechnik und operativen Immobilienbetrieb. Beispielhafte Partnerlogos.",
-    carouselAriaLabel: "Beispielhafte Partnerlogos",
+      "Ein starkes Netzwerk aus Spezialisten für Energie, Gebäudetechnik und operativen Immobilienbetrieb.",
+    carouselAriaLabel: "Partner- und Mitgliedschaftslogos",
   },
   testimonials: {
+    visible: false,
     headingTop: "Referenzen",
     headingEmphasis: "Kundenstimmen",
     disclaimer:
@@ -1426,20 +1430,20 @@ const DE_CONTENT: HomeContentData = {
     teamMembers: [
       {
         name: "Katharina Prahm",
-        role: "CEO",
-        image: "/images/katharina-prahm.jpeg",
+        role: "Chief Executive Officer (CEO)",
+        bio: "Über 25 Jahre Erfahrung in der WEG-Verwaltung und seit fünf Jahren als Geschäftsführerin tätig. Ihre Schwerpunkte liegen in der Unternehmensführung, der Immobilienverwaltung und der langfristigen strategischen Ausrichtung.",
         linkedinUrl: "https://www.linkedin.com/in/katharina-prahm-723a6238b/",
       },
       {
         name: "Marko Witt",
-        role: "COO",
-        image: "/images/marko-witt.jpeg",
+        role: "Chief Operating Officer (COO)",
+        bio: "15 Jahre Erfahrung im strategischen Immobilienmanagement mit den Schwerpunkten Asset Management, Projektentwicklung, Führung von Teams sowie Aufbau und Weiterentwicklung operativer Unternehmensstrukturen.",
         linkedinUrl: "https://www.linkedin.com/in/marko-witt/",
       },
       {
         name: "Mateus Witt",
         role: "IT Coordinator",
-        image: "/images/mateus-witt.jpeg",
+        bio: "Vier Jahre Erfahrung in der IT-Koordination mit Fokus auf Digitalisierung, Optimierung digitaler Geschäftsprozesse und Weiterentwicklung der technologischen Infrastruktur.",
         linkedinUrl: "https://www.linkedin.com/in/akamateus/",
       },
     ],
@@ -1471,8 +1475,8 @@ const DE_CONTENT: HomeContentData = {
         footnote: "Bestätigung in den finalen Unterlagen",
       },
     ],
-    partnersHeadingTop: "Partnerschaften",
-    partnersHeadingEmphasis: "Unsere Partner",
+    partnersHeadingTop: "Partner & Mitgliedschaften",
+    partnersHeadingEmphasis: "",
     partnersIntro:
       "Ein kuratiertes Netzwerk aus Spezialisten für Energie, Gebäudetechnik und Immobilienbetrieb – gemeinsam für langfristige Performance.",
     partnerCards: [
@@ -1491,8 +1495,7 @@ const DE_CONTENT: HomeContentData = {
     ],
     ctaTitleTop: "Blicken wir nach vorn,",
     ctaTitleEmphasis: "gemeinsam.",
-    ctaCopy:
-      "Sprechen Sie mit unserem Team über Ihre Immobilie oder nächste Schritte.",
+    ctaCopy: "Sprechen Sie mit unserem Team über Ihre Immobilie.",
     ctaButton: "Kontakt aufnehmen",
     loadingAbout: "Über uns wird geladen...",
   },
