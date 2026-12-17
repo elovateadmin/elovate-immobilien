@@ -1338,14 +1338,6 @@ html:has(.home-page) {
   gap: 16px;
 }
 
-.home-intro-copy em {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 20px;
-  font-style: italic;
-  line-height: 1.4;
-  color: var(--home-muted);
-}
-
 .home-metric-grid {
   display: grid;
   gap: 24px;

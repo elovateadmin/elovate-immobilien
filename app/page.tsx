@@ -101,7 +101,7 @@ function HomeView({
               </h2>
               <div className="home-intro-copy">
                 <p>{content.numbers.introParagraph1}</p>
-                <em>{content.numbers.introParagraph2}</em>
+                <p>{content.numbers.introParagraph2}</p>
               </div>
             </div>
             <div className="home-metric-grid">
