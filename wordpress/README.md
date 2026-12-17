@@ -25,7 +25,7 @@ No painel do WordPress:
    - Em **Contact & Brand**, `Site Title Override` define o título da aba do navegador e `Site Tagline / SEO Description` define a descrição. Se estiverem vazios, o front usa **Configurações -> Geral** do WordPress.
    - Configure também o **Site Icon** nas configurações de identidade do site no WordPress. O favicon do Next foi removido: o ícone exibido é o `site_icon_url` que o WordPress publicar.
    - Se preferir não usar duas páginas pelo Polylang na Home, você também pode criar campos com sufixo `_en` / `_de` na mesma página `home`.
-   - Na seção **Numbers**, os cards vêm dos itens publicados do CPT `numbers`: o título do post é o título do card e o campo `numbersValue`, do grupo GraphQL `NumbersAcf`, é o texto exibido. O único campo ACF adicional é `numbers_icon`, opcional, para escolher o ícone de cada item.
+   - Na seção **Numbers**, o título e a introdução vêm das traduções locais em `app/lib/i18n.ts`. Os cards vêm dos itens publicados do CPT `numbers`: o título do post é o título do card e o campo `numbersValue`, do grupo GraphQL `NumbersAcf`, é o texto exibido. O único campo ACF adicional é `numbers_icon`, opcional, para escolher o ícone de cada item.
    - Na seção **About Us**, o repeater **Leadership Team** permite adicionar nome, cargo, foto e URL do LinkedIn de cada integrante.
    - Para essa consulta, deixe o CPT exposto no WPGraphQL com o nome singular `NumberCPT` e plural `NumbersCPT`. O front lista os IDs pela REST API e consulta os valores individuais pelo GraphQL para manter os idiomas separados.
 

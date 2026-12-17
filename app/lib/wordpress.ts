@@ -510,19 +510,6 @@ function mergeAcfIntoHomeContent(
   );
 
   // Numbers
-  content.numbers.headingTop = str("numbers_heading_top", content.numbers.headingTop);
-  content.numbers.headingEmphasis = str(
-    "numbers_heading_emphasis",
-    content.numbers.headingEmphasis,
-  );
-  content.numbers.introParagraph1 = str(
-    "numbers_intro_1",
-    content.numbers.introParagraph1,
-  );
-  content.numbers.introParagraph2 = str(
-    "numbers_intro_2",
-    content.numbers.introParagraph2,
-  );
   content.numbers.source = str("numbers_source", content.numbers.source);
   if (typeof acf.numbers_show_section === "boolean") {
     content.numbers.visible = acf.numbers_show_section;
