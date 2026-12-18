@@ -32,12 +32,58 @@ function getField(formData: FormData, key: string, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
+function normalizeOrigin(rawOrigin: string): string | null {
+  try {
+    const parsed = new URL(rawOrigin);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.origin.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function getAllowedRequestOrigins(request: Request): Set<string> {
+  const allowed = new Set<string>();
+  const directOrigin = normalizeOrigin(request.url);
+  if (directOrigin) {
+    allowed.add(directOrigin);
+  }
+
+  const hostCandidates = [
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim(),
+    request.headers.get("host")?.trim(),
+  ].filter((value): value is string => Boolean(value));
+
+  for (const host of hostCandidates) {
+    // Next.js defaults X-Forwarded-Proto to "http" when an upstream TLS proxy omits it,
+    // so accept both https and http for the same Host / X-Forwarded-Host.
+    const httpsCandidate = normalizeOrigin(`https://${host}`);
+    if (httpsCandidate) allowed.add(httpsCandidate);
+    const httpCandidate = normalizeOrigin(`http://${host}`);
+    if (httpCandidate) allowed.add(httpCandidate);
+  }
+
+  return allowed;
+}
+
 export async function POST(request: Request) {
-  const requestOrigin = new URL(request.url).origin;
-  const origin = request.headers.get("origin");
-  if (origin && origin !== requestOrigin) {
+  const rawOrigin = request.headers.get("origin");
+  const normalizedOrigin = rawOrigin ? normalizeOrigin(rawOrigin) : null;
+  const allowedOrigins = getAllowedRequestOrigins(request);
+  if (
+    rawOrigin &&
+    (!normalizedOrigin || !allowedOrigins.has(normalizedOrigin))
+  ) {
     return Response.json({ status: "invalid_origin" }, { status: 403 });
   }
+  const forwardedOrigin =
+    normalizedOrigin ??
+    Array.from(allowedOrigins).find((candidate) =>
+      candidate.startsWith("https://"),
+    ) ??
+    new URL(request.url).origin;
 
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 16_000) {
@@ -116,7 +162,7 @@ export async function POST(request: Request) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Origin: origin ?? requestOrigin,
+          Origin: forwardedOrigin,
           ...(clientIp ? { "X-Elovate-Client-IP": clientIp } : {}),
         },
         body: JSON.stringify(payload),
