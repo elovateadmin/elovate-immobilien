@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "stately-darksalmon-cat-75.hostingersite.com",
+        hostname: "wordpress.elovate-immobilien.de",
         pathname: "/wp-content/uploads/**",
         search: "",
       },
